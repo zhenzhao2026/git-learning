@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <title>迷雾档案 · 第一案：午夜来电</title>
+  <style>
+/* ============================================================
+   迷雾档案 · 样式（电影级暗黑悬疑风格，手机竖屏优先）
+   ============================================================ */
+:root {
+  --bg: #0b0d12;
+  --panel: #12151d;
+  --panel2: #171b25;
+  --line: #2a2f3d;
+  --gold: #c9a86a;
+  --gold-dim: #8a744f;
+  --red: #a33b3b;
+  --ink: #e8e4da;
+  --dim: #8b90a0;
+  --serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  background: radial-gradient(120% 90% at 50% 0%, #141824 0%, var(--bg) 55%, #070809 100%) fixed;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* V6: 现场平面图与热点 */
+.scene-map { position: relative; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #0d1017; margin-bottom: 10px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.scene-map svg { width: 100%; height: auto; display: block; }
+.map-hotspot { position: absolute; transform: translate(-50%, -50%); min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; touch-action: manipulation; padding: 0; }
+.map-hotspot .dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--gold); background: rgba(201,168,106,.25); animation: mapPulse 1.8s infinite; pointer-events: none; }
+.map-hotspot.got .dot { border-color: #6e9488; background: rgba(110,148,136,.3); animation: none; }
+.map-hotspot .hlabel { position: absolute; top: calc(100% - 8px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; color: var(--dim); letter-spacing: 2px; pointer-events: none; text-shadow: 0 1px 4px #000; }
+@keyframes mapPulse { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .map-hotspot .dot { animation: none; } }
+.map-tip { font-size: 11px; color: var(--dim); text-align: center; letter-spacing: 2px; margin: 0 0 12px; }
+/* V6: 首页存档进度摘要 */
+.home-saveinfo { margin-top: 12px; font-size: 12px; color: var(--dim); letter-spacing: 1px; text-align: center; }
+
+/* 胶片颗粒 */
+.grain {
+  pointer-events: none; position: fixed; inset: 0; z-index: 99; opacity: .05;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, #fff 2px 3px);
+  mix-blend-mode: overlay;
+}
+
+/* ---------- 顶栏 ---------- */
+#topbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background: rgba(11, 13, 18, .92);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+}
+#topbar.hidden { display: none; }
+.logo {
+  flex: none; font-family: var(--serif); font-size: 15px; letter-spacing: 3px;
+  color: var(--gold); background: none; border: none; cursor: pointer; font-weight: 700;
+}
+.tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: none; padding: 6px 13px; font-size: 13px; letter-spacing: 2px;
+  color: var(--dim); background: none; border: 1px solid transparent; border-radius: 3px;
+  cursor: pointer; font-family: var(--sans);
+}
+.tab.on { color: var(--gold); border-color: var(--gold-dim); background: rgba(201, 168, 106, .08); }
+
+/* ---------- 屏幕 ---------- */
+.screen { display: none; min-height: 100vh; min-height: 100dvh; }
+.screen.active { display: block; animation: fadeUp .4s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.hidden { display: none !important; }
+
+.page-wrap { max-width: 520px; margin: 0 auto; padding: 26px 18px 60px; }
+.page-title {
+  font-family: var(--serif); font-size: 24px; letter-spacing: 6px; color: var(--ink);
+  padding-bottom: 12px; margin-bottom: 6px; border-bottom: 1px solid var(--line);
+}
+.page-title::before { content: "◆ "; color: var(--red); font-size: 14px; }
+.page-note { color: var(--dim); font-size: 13px; margin: 10px 0 18px; }
+.sec-title {
+  font-family: var(--serif); font-size: 16px; letter-spacing: 3px; color: var(--gold);
+  margin: 22px 0 10px;
+}
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: block; width: 100%; padding: 13px 16px; margin-top: 12px;
+  font-size: 15px; letter-spacing: 4px; text-indent: 4px; font-family: var(--sans);
+  color: var(--ink); background: var(--panel2);
+  border: 1px solid var(--line); border-radius: 4px; cursor: pointer;
+  transition: border-color .2s, background .2s, transform .1s;
+}
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .35; cursor: not-allowed; }
+.btn.primary { color: #14110a; background: linear-gradient(135deg, #d9b97c, #b3915a); border-color: transparent; font-weight: 700; }
+.btn.ghost { background: transparent; color: var(--gold); border-color: var(--gold-dim); }
+.btn.danger { color: #e8b9b9; border-color: var(--red); background: rgba(163, 59, 59, .12); }
+.btn.wide { margin-top: 26px; }
+.btn-row { display: flex; gap: 12px; margin-top: 12px; }
+.btn-row .btn { flex: 1; }
+
+/* ---------- 首页 ---------- */
+.home-wrap {
+  max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 60px 26px 40px; text-align: center;
+}
+.home-tag { font-size: 11px; letter-spacing: 6px; color: var(--dim); margin-bottom: 14px; }
+.home-title {
+  font-family: var(--serif); font-size: 46px; letter-spacing: 16px; text-indent: 16px;
+  color: var(--ink); text-shadow: 0 2px 24px rgba(201, 168, 106, .25);
+}
+.home-sub {
+  margin-top: 10px; font-family: var(--serif); font-size: 15px; letter-spacing: 5px; color: var(--gold);
+  display: inline-block; align-self: center; padding: 5px 14px;
+  border-top: 1px solid var(--gold-dim); border-bottom: 1px solid var(--gold-dim);
+}
+.home-intro { margin: 26px 0 10px; color: var(--dim); font-size: 13.5px; text-align: left; line-height: 2; }
+.home-actions { margin-top: 18px; }
+.home-foot { margin-top: 34px; font-size: 11px; letter-spacing: 3px; color: #555b6e; }
+
+/* ---------- 序章 ---------- */
+.prologue-wrap {
+  max-width: 520px; margin: 0 auto; min-height: 100vh; min-height: 100dvh;
+  padding: 70px 26px 50px; display: flex; flex-direction: column;
+  cursor: pointer;
+}
+.prologue-time { align-self: flex-end; font-size: 12px; letter-spacing: 2px; color: var(--dim); border: 1px solid var(--line); padding: 4px 10px; border-radius: 3px; }
+.prologue-lines { flex: 1; margin-top: 30px; overflow-y: auto; min-height: 0; -webkit-overflow-scrolling: touch; }
+.pro-line {
+  margin-bottom: 18px; color: var(--ink); opacity: 0; transform: translateY(8px);
+  transition: opacity .6s, transform .6s;
+}
+.pro-line.show { opacity: 1; transform: none; }
+.prologue-hint { text-align: center; color: #555b6e; font-size: 12px; letter-spacing: 3px; margin-top: 20px; }
+
+/* ---------- 案情简报 ---------- */
+.seal-line {
+  display: inline-block; font-family: var(--serif); font-size: 12px; letter-spacing: 3px;
+  color: var(--red); border: 1px solid var(--red); padding: 3px 10px; margin-bottom: 16px;
+  transform: rotate(-1deg); opacity: .85;
+}
+.meta-row { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px dashed #232838; font-size: 13.5px; }
+.meta-k { flex: none; width: 64px; color: var(--dim); }
+.meta-v { color: var(--ink); }
+.doubt-list { list-style: none; }
+.doubt-list li {
+  padding: 11px 14px; margin-bottom: 8px; font-size: 13.5px; color: var(--ink);
+  background: var(--panel); border-left: 2px solid var(--red); border-radius: 0 4px 4px 0;
+}
+.brief-note { margin-top: 18px; color: var(--gold); font-size: 13.5px; letter-spacing: 1px; }
+
+/* ---------- 现场 ---------- */
+.scene-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.area-card {
+  position: relative; padding: 20px 14px 14px; text-align: left; cursor: pointer;
+  background: linear-gradient(160deg, var(--panel2), var(--panel));
+  border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font-family: var(--sans);
+  transition: border-color .2s, transform .1s; overflow: hidden;
+}
+.area-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(80% 60% at 80% 0%, rgba(201,168,106,.06), transparent);
+}
+.area-card:active { transform: scale(.97); border-color: var(--gold-dim); }
+.area-seal {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; margin-bottom: 10px;
+  font-family: var(--serif); font-size: 20px; color: var(--gold);
+  border: 1px solid var(--gold-dim); border-radius: 4px;
+  background: rgba(201, 168, 106, .07);
+}
+.area-name { display: block; font-family: var(--serif); font-size: 16px; letter-spacing: 3px; }
+.area-count { display: block; margin-top: 6px; font-size: 11px; color: var(--dim); letter-spacing: 1px; }
+
+/* ---------- 证据 ---------- */
+.evidence-list { display: flex; flex-direction: column; gap: 10px; }
+.clue-card {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 13px 14px; cursor: pointer; font-family: var(--sans);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 5px; color: var(--ink);
+  transition: border-color .2s;
+}
+.clue-card:active { border-color: var(--gold-dim); }
+.clue-no {
+  flex: none; font-family: var(--serif); font-size: 12px; color: var(--gold);
+  border: 1px solid var(--gold-dim); padding: 2px 7px; border-radius: 3px; letter-spacing: 1px;
+}
+.clue-title { flex: 1; font-size: 14.5px; }
+.clue-type { flex: none; font-size: 11px; color: var(--dim); letter-spacing: 2px; }
+.empty-tip { color: var(--dim); font-size: 13.5px; padding: 20px 0; text-align: center; }
+
+/* ---------- 嫌疑人 ---------- */
+.suspect-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.suspect-card {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+  padding: 16px; cursor: pointer; font-family: var(--sans);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px; color: var(--ink);
+  transition: border-color .2s;
+}
+.suspect-card:active { border-color: var(--gold-dim); }
+.avatar {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 46px; height: 46px; border-radius: 50%; color: rgba(255,255,255,.92);
+  font-family: var(--serif); font-size: 20px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.5);
+}
+.avatar.small { width: 30px; height: 30px; font-size: 14px; }
+.s-info { flex: 1; display: flex; flex-direction: column; }
+.s-info b { font-family: var(--serif); font-size: 16px; letter-spacing: 2px; }
+.s-info i { font-style: normal; font-size: 12px; color: var(--dim); margin-top: 2px; }
+.q-tag { flex: none; font-size: 11px; color: var(--gold); border: 1px solid var(--gold-dim); padding: 2px 8px; border-radius: 3px; }
+
+/* ---------- 证词 ---------- */
+.testimony { padding: 10px 14px; margin-bottom: 8px; font-size: 14px; background: var(--panel); border-radius: 4px; border-left: 2px solid var(--line); }
+.testimony.conflict { border-left-color: var(--red); }
+.conflict-tag { display: block; margin-top: 6px; font-size: 12px; color: #e08a8a; }
+.followup-line { padding: 10px 14px; margin-bottom: 8px; font-size: 14px; background: rgba(201,168,106,.05); border-left: 2px solid var(--gold-dim); border-radius: 4px; }
+
+/* ---------- 推理板 ---------- */
+.link-pool { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  padding: 8px 12px; font-size: 12.5px; cursor: pointer; font-family: var(--sans);
+  color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
+  transition: all .15s;
+}
+.chip b { color: var(--gold); font-family: var(--serif); margin-right: 4px; }
+.chip.picked { border-color: var(--gold); background: rgba(201, 168, 106, .14); color: var(--gold); }
+.link-actions { display: flex; gap: 12px; margin-top: 18px; }
+.link-actions .btn { margin-top: 0; }
+.link-msg { min-height: 22px; margin-top: 12px; font-size: 13.5px; color: var(--dim); }
+.link-msg.ok { color: #9fc78f; }
+.link-msg.bad { color: #e08a8a; }
+.link-msg.hint { color: var(--gold); }
+.link-progress { margin-top: 20px; font-size: 13px; color: var(--dim); letter-spacing: 1px; }
+.link-progress b { color: var(--gold); font-size: 16px; }
+.link-results { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.result-card { padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; }
+.result-card b { font-family: var(--serif); letter-spacing: 2px; color: var(--ink); font-size: 15px; }
+.result-card p { margin-top: 6px; font-size: 13px; color: var(--dim); }
+.result-card.core { border-color: var(--gold-dim); }
+.result-card.core b { color: var(--gold); }
+.result-card.locked { opacity: .55; border-style: dashed; }
+.core-tag {
+  float: right; font-size: 10px; color: var(--gold); letter-spacing: 2px;
+  border: 1px solid var(--gold-dim); padding: 1px 6px; border-radius: 3px;
+}
+
+/* ---------- 审判 ---------- */
+.v-suspects { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.v-suspect {
+  display: flex; align-items: center; gap: 10px; padding: 13px; cursor: pointer;
+  font-family: var(--sans); font-size: 15px; color: var(--ink);
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  letter-spacing: 2px; transition: border-color .15s;
+}
+.v-suspect.picked { border-color: var(--gold); background: rgba(201, 168, 106, .1); color: var(--gold); }
+.v-evidences { display: flex; flex-wrap: wrap; gap: 8px; }
+.v-ev-count { font-size: 12px; color: var(--dim); margin-top: 8px; letter-spacing: 1px; }
+.v-motives { display: flex; flex-direction: column; gap: 8px; }
+.v-motive {
+  padding: 12px 14px; text-align: left; cursor: pointer; font-family: var(--sans); font-size: 13.5px;
+  color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 5px;
+  transition: border-color .15s;
+}
+.v-motive.picked { border-color: var(--gold); background: rgba(201, 168, 106, .1); color: var(--gold); }
+.v-fail {
+  margin-top: 26px; padding: 18px; border: 1px solid var(--red); border-radius: 6px;
+  background: rgba(163, 59, 59, .08);
+}
+.v-fail h3 { font-family: var(--serif); color: #e08a8a; letter-spacing: 3px; }
+.v-fail p { margin: 10px 0 6px; font-size: 13.5px; color: var(--ink); }
+
+/* ---------- 结案报告 ---------- */
+.score-num {
+  font-family: var(--serif); font-size: 64px; color: var(--gold); text-align: center;
+  margin-top: 20px; text-shadow: 0 2px 30px rgba(201,168,106,.3);
+}
+.score-num i { font-style: normal; font-size: 20px; color: var(--dim); }
+.rank-line { text-align: center; font-family: var(--serif); letter-spacing: 4px; font-size: 17px; margin-top: 6px; color: var(--ink); }
+.score-detail { margin: 18px 0 6px; font-size: 12px; color: var(--dim); text-align: center; line-height: 2; }
+.truth-title { margin-top: 26px; }
+.truth-box { padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.truth-p { margin-bottom: 12px; font-size: 13.5px; color: var(--ink); line-height: 1.9; }
+.truth-p:last-child { margin-bottom: 0; color: var(--gold); }
+
+/* ---------- 弹窗 ---------- */
+.modal {
+  position: fixed; inset: 0; z-index: 90; display: none;
+  background: rgba(5, 6, 9, .8); backdrop-filter: blur(4px);
+  align-items: flex-end; justify-content: center;
+}
+.modal.show { display: flex; }
+.modal-box {
+  width: 100%; max-width: 520px; max-height: 82vh; overflow-y: auto;
+  background: linear-gradient(180deg, #171b25, #10131b);
+  border: 1px solid var(--line); border-bottom: none; border-radius: 14px 14px 0 0;
+  padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+  animation: slideUp .3s ease both;
+}
+@keyframes slideUp { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+.modal-inner h3 { font-family: var(--serif); font-size: 19px; letter-spacing: 3px; margin-bottom: 10px; }
+.modal-inner h4 { font-family: var(--serif); font-size: 14px; letter-spacing: 3px; color: var(--gold); margin: 18px 0 8px; }
+.modal-text { font-size: 14px; color: var(--ink); margin-bottom: 10px; line-height: 1.9; }
+.modal-text.dim { color: var(--dim); font-size: 13px; }
+.modal-text.clue-detail { color: var(--dim); font-size: 13px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.modal-close {
+  display: block; width: 100%; padding: 9px; margin-bottom: 16px; cursor: pointer;
+  font-size: 12px; letter-spacing: 4px; color: var(--dim);
+  background: none; border: 1px solid var(--line); border-radius: 4px; font-family: var(--sans);
+}
+.item-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 13px 14px; margin-bottom: 8px; cursor: pointer; font-family: var(--sans);
+  background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; color: var(--ink);
+}
+.item-btn:active { border-color: var(--gold-dim); }
+.item-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
+.item-btn.got .item-dot { background: var(--gold); box-shadow: 0 0 6px rgba(201,168,106,.6); }
+.item-name { flex: 1; font-size: 14px; }
+.item-tag { flex: none; font-size: 11px; color: var(--gold); letter-spacing: 1px; }
+.item-tag.free { color: #5f84a8; }
+.clue-badge {
+  display: inline-block; font-size: 11px; color: var(--red); letter-spacing: 2px;
+  border: 1px solid var(--red); padding: 2px 8px; border-radius: 3px; margin-bottom: 8px;
+  transform: rotate(-.5deg);
+}
+
+/* ---------- 提示条 ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 90px; transform: translate(-50%, 20px);
+  z-index: 95; max-width: 86%; padding: 10px 18px;
+  font-size: 13px; letter-spacing: 1px; color: var(--gold);
+  background: rgba(16, 19, 27, .95); border: 1px solid var(--gold-dim); border-radius: 24px;
+  opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 宽屏居中 */
+@media (min-width: 560px) {
+  .modal { align-items: center; }
+  .modal-box { border-radius: 14px; border-bottom: 1px solid var(--line); padding-bottom: 24px; }
+}
+
+/* ---------- V2 新增 ---------- */
+/* 打字机光标 */
+.pro-line.typing::after {
+  content: "▌"; color: var(--gold); margin-left: 2px; animation: blink 0.8s infinite;
+}
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* 推理成立 / 核心物证 印章 */
+.stamp {
+  position: fixed; top: 42%; left: 50%; z-index: 120;
+  transform: translate(-50%, -50%) rotate(-8deg) scale(1.6);
+  padding: 12px 30px; pointer-events: none;
+  font-family: var(--serif); font-size: 26px; letter-spacing: 8px; text-indent: 8px;
+  color: #e05555; border: 3px solid #e05555; border-radius: 8px;
+  background: rgba(20, 12, 12, .55);
+  text-shadow: 0 0 12px rgba(224, 85, 85, .4);
+  opacity: .95;
+  animation: stampIn .28s cubic-bezier(.2, 1.6, .4, 1) both;
+  transition: opacity .5s, transform .5s;
+}
+.stamp.stamp-out { opacity: 0; transform: translate(-50%, -50%) rotate(-8deg) scale(1.15); }
+@keyframes stampIn {
+  from { transform: translate(-50%, -50%) rotate(-8deg) scale(2.2); opacity: 0; }
+  to { transform: translate(-50%, -50%) rotate(-8deg) scale(1.6); opacity: .95; }
+}
+
+/* 核心物证视觉强调 */
+.clue-card.key { border-left: 3px solid var(--gold); background: linear-gradient(160deg, rgba(201,168,106,.06), var(--panel)); }
+.key-tag {
+  display: inline-block; margin-left: 8px; font-style: normal;
+  font-size: 10px; color: var(--gold); letter-spacing: 2px;
+  border: 1px solid var(--gold-dim); padding: 0 6px; border-radius: 3px; vertical-align: 1px;
+}
+
+/* 证词矛盾预警 */
+.q-tag.danger { color: #e08a8a; border-color: var(--red); }
+.q-tag + .q-tag { margin-left: 4px; }
+
+/* 询问交互 */
+.qa-q {
+  display: block; width: 100%; text-align: left; margin-bottom: 8px; padding: 11px 14px;
+  font-size: 13.5px; color: var(--ink); font-family: var(--sans); cursor: pointer;
+  background: var(--panel2); border: 1px solid var(--line); border-radius: 5px;
+  transition: border-color .15s;
+}
+.qa-q::before { content: "▸ "; color: var(--gold); }
+.qa-q.open { border-color: var(--gold-dim); color: var(--gold); }
+.qa-a {
+  margin: -4px 0 10px; padding: 11px 14px; font-size: 13.5px;
+  background: rgba(201,168,106,.05); border-left: 2px solid var(--gold-dim);
+  border-radius: 0 4px 4px 4px; animation: fadeUp .25s ease both;
+}
+.reveal-line { color: #9fc78f; }
+
+/* 评分明细 */
+.rank-tag { text-align: center; color: var(--dim); font-size: 12.5px; letter-spacing: 2px; margin: 8px 0 4px; }
+.score-rows { margin: 18px 0 6px; display: flex; flex-direction: column; gap: 6px; }
+.rrow {
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 5px; font-size: 13px;
+}
+.rrow.ok .rmark { color: #9fc78f; }
+.rrow.bad .rmark { color: #e08a8a; }
+.rrow.bad { border-color: rgba(163, 59, 59, .4); }
+.rmark { flex: none; width: 16px; font-weight: 700; }
+.rlabel { flex: none; letter-spacing: 1px; }
+.rnote { flex: 1; color: var(--dim); font-size: 12px; text-align: right; }
+.rpts { flex: none; color: var(--gold); font-family: var(--serif); }
+
+/* 分级结局 */
+.ending-box { padding: 16px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); }
+.ending-box.rank-S { border-color: var(--gold-dim); background: linear-gradient(160deg, rgba(201,168,106,.08), var(--panel)); }
+.ending-box.rank-C { border-color: var(--red); background: rgba(163,59,59,.07); }
+.gap-box {
+  margin-top: 14px; padding: 13px 15px; font-size: 12.5px; color: var(--ink); line-height: 1.9;
+  background: rgba(163,59,59,.08); border: 1px dashed var(--red); border-radius: 6px;
+}
+.gap-box b { display: block; margin-bottom: 4px; color: #e08a8a; letter-spacing: 2px; }
+
+/* 真相逐段渐显 */
+.truth-p.reveal { opacity: 0; animation: truthIn .8s ease forwards; }
+@keyframes truthIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+
+/* ---------- V3 新增：推理板双槽位 ---------- */
+.link-slots { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.slot-pill {
+  padding: 5px 10px; font-size: 12px; border-radius: 4px;
+  border: 1px dashed var(--line); color: var(--dim); background: var(--panel);
+}
+.slot-pill.on { border-style: solid; border-color: var(--gold-dim); color: var(--gold); }
+.slot-clear {
+  margin-left: auto; padding: 4px 10px; font-size: 12px; cursor: pointer;
+  color: var(--dim); background: none; border: 1px solid var(--line); border-radius: 4px;
+  font-family: var(--sans);
+}
+.slot-clear:active { border-color: var(--gold-dim); color: var(--gold); }
+
+/* ---------- V5 新增：证据页占位 / 已关联 ---------- */
+.clue-card.unknown { opacity: .45; cursor: default; }
+.clue-card.unknown .clue-no { border-color: var(--line); color: var(--dim); }
+.link-tag {
+  display: inline-block; margin-left: 8px; font-style: normal;
+  font-size: 10px; color: var(--gold); letter-spacing: 2px;
+  border: 1px solid var(--gold-dim); padding: 0 6px; border-radius: 3px; vertical-align: 1px;
+}
+.clue-card.linked { border-left: 3px solid var(--gold-dim); }
+.clue-card.key.linked { border-left-color: var(--gold); }
+
+/* ---------- V5 新增：评级印章 / 涉案人员结局 ---------- */
+.rank-stamp {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  margin: 10px auto 14px; width: 92px; height: 92px; border-radius: 50%;
+  justify-content: center; border: 2px solid var(--gold-dim);
+  background: rgba(201,168,106,.06);
+}
+.rank-stamp b { font-family: var(--serif); font-size: 34px; color: var(--gold); line-height: 1; }
+.rank-stamp span { font-size: 11px; letter-spacing: 2px; color: var(--dim); }
+.ending-cast { display: flex; flex-direction: column; gap: 10px; }
+.cast-row { padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 5px; }
+.cast-row b { font-family: var(--serif); font-size: 13.5px; letter-spacing: 1px; color: var(--ink); }
+.cast-row p { margin-top: 4px; font-size: 12.5px; color: var(--dim); line-height: 1.8; }
+
+/* ---------- V5 新增：音效开关 ---------- */
+#sound-toggle {
+  position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 80; width: 40px; height: 40px; border-radius: 50%; /* 低于弹窗(90)，避免遮挡弹窗底部按钮 */
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; cursor: pointer;
+  background: rgba(16, 19, 27, .9); color: var(--gold);
+  border: 1px solid var(--gold-dim); transition: border-color .2s;
+}
+#sound-toggle:active { border-color: var(--gold); }
+#sound-toggle.muted { color: var(--dim); border-color: var(--line); }
+/* 为右下角音效按钮让出底部空间（320px 下不压住页面底部按钮） */
+.page-wrap { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+.prologue-wrap { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+</style>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- 顶部导航（游戏中显示） -->
+  <header id="topbar" class="hidden">
+    <button id="home-link" class="logo">迷雾档案</button>
+    <nav class="tabs"></nav>
+  </header>
+
+  <main id="main">
+
+    <!-- 首页 -->
+    <section id="scr-home" class="screen">
+      <div class="home-wrap">
+        <div class="home-tag">CASE FILE No.007</div>
+        <h1 class="home-title">迷雾档案</h1>
+        <div class="home-sub">第一案 · 午夜来电</div>
+        <p class="home-intro">凌晨 00:17，一通陌生来电。电话那头的男声低哑疲惫：<br>
+          「如果明天有人告诉你，我是自杀——请不要相信。」<br><br>
+          第二天清晨，来电者陈默被发现死于自家公寓书房。警方初步判断：自杀。<br>
+          你是接到来电的私人调查员。在档案被合上之前，你要查清一切。</p>
+        <div id="home-actions" class="home-actions"></div>
+        <div class="home-foot">悬疑推理 · 互动剧情 · 自动存档</div>
+      </div>
+    </section>
+
+    <!-- 序章 -->
+    <section id="scr-prologue" class="screen">
+      <div id="prologue-stage" class="prologue-wrap">
+        <div class="prologue-time" id="prologue-skip">跳过</div>
+        <div id="prologue-lines" class="prologue-lines"></div>
+        <div id="prologue-hint" class="prologue-hint"></div>
+        <button id="prologue-enter" class="btn primary hidden">进入现场</button>
+      </div>
+    </section>
+
+    <!-- 案情简报 -->
+    <section id="scr-brief" class="screen">
+      <div class="page-wrap">
+        <h2 class="page-title">案件详情</h2>
+        <div id="brief-body" class="brief-body"></div>
+      </div>
+    </section>
+
+    <!-- 调查现场 -->
+    <section id="scr-scene" class="screen">
+      <div class="page-wrap">
+        <h2 class="page-title">案件现场</h2>
+        <p class="page-note">临江花苑 9栋 21F · 陈默公寓。点击平面图上的光点进入区域。</p>
+        <div id="scene-map" class="scene-map"></div>
+        <p class="map-tip">金色光点 = 尚有线索 · 青色 = 已勘查完毕</p>
+        <div id="scene-grid" class="scene-grid"></div>
+      </div>
+    </section>
+
+    <!-- 证据档案 -->
+    <section id="scr-evidence" class="screen">
+      <div class="page-wrap">
+        <h2 class="page-title">证据档案</h2>
+        <p class="page-note" id="evidence-count"></p>
+        <div id="evidence-list" class="evidence-list"></div>
+      </div>
+    </section>
+
+    <!-- 嫌疑人档案 -->
+    <section id="scr-suspects" class="screen">
+      <div class="page-wrap">
+        <h2 class="page-title">嫌疑人档案</h2>
+        <p class="page-note">点击人物查看证词。掌握相关证据后，可以追问。</p>
+        <div id="suspect-grid" class="suspect-grid"></div>
+      </div>
+    </section>
+
+    <!-- 推理板 -->
+    <section id="scr-links" class="screen">
+      <div class="page-wrap">
+        <h2 class="page-title">线索关联</h2>
+        <p class="page-note">选择两条线索进行关联，验证推理是否成立。</p>
+        <div id="link-pool" class="link-pool"></div>
+        <div id="link-slots" class="link-slots"></div>
+        <div class="link-actions">
+          <button id="link-try" class="btn primary" disabled>尝试关联</button>
+          <button id="link-hint" class="btn ghost">查看提示</button>
+        </div>
+        <div id="link-msg" class="link-msg"></div>
+        <div id="link-results" class="link-results"></div>
+      </div>
+    </section>
+
+    <!-- 最终审判 -->
+    <section id="scr-verdict" class="screen">
+      <div class="page-wrap">
+        <h2 class="page-title">最终审判</h2>
+        <p class="page-note">指认凶手，还原作案手法与动机，并提交3条关键证据。缺一不可。</p>
+
+        <h3 class="sec-title">一、你要指控谁？</h3>
+        <div id="v-suspects" class="v-suspects"></div>
+
+        <h3 class="sec-title">二、提交关键证据（3条）</h3>
+        <div id="v-evidences" class="v-evidences"></div>
+        <div id="v-ev-count" class="v-ev-count"></div>
+
+        <h3 class="sec-title">三、作案手法</h3>
+        <div id="v-methods" class="v-motives"></div>
+
+        <h3 class="sec-title">四、作案动机</h3>
+        <div id="v-motives" class="v-motives"></div>
+
+        <button id="v-submit" class="btn primary wide">提交指控</button>
+
+        <div id="v-fail" class="v-fail hidden">
+          <h3>指控被驳回</h3>
+          <p id="v-fail-text"></p>
+          <button id="v-retry" class="btn ghost">重新指控</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结案报告 -->
+    <section id="scr-report" class="screen">
+      <div class="page-wrap">
+        <h2 class="page-title">结案报告</h2>
+        <div id="report-body" class="report-body"></div>
+        <div class="btn-row">
+          <button id="btn-restart" class="btn danger">重新开始案件</button>
+          <button id="btn-home" class="btn ghost">返回首页</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 弹窗 -->
+  <div id="modal" class="modal">
+    <div id="modal-box" class="modal-box"></div>
+  </div>
+
+  <!-- 提示条 -->
+  <div id="toast" class="toast"></div>
+  <button id="sound-toggle" title="音效开关" aria-label="音效开关">🔊</button>
+
+  <script>
+/* ============================================================
+   迷雾档案 · 第一案：午夜来电 —— 案件数据（剧本层）
+   结构约定：新增案件时复制本对象，替换内容即可，无需改动引擎
+   ============================================================ */
+window.CASE = {
+
+  saveKey: 'miwu_case1_save',
+  title: '迷雾档案',
+  subtitle: '第一案 · 午夜来电',
+
+  intro: '凌晨 00:17，一通陌生来电。电话那头的男声低哑疲惫：\n「如果明天有人告诉你，我是自杀——请不要相信。」\n\n第二天清晨，来电者陈默被发现死于自家公寓书房。警方初步判断：自杀。\n你是接到来电的私人调查员。\n在档案被合上之前，你要查清一切。',
+
+  /* ---------- 序章 ---------- */
+  prologue: [
+    '12月19日 凌晨 00:17',
+    '手机在深夜震动。陌生号码，本市归属。',
+    '「喂……是云顿调查事务所吗？」',
+    '男声。低哑，疲惫，背景里有雨声，和挂钟的滴答声。',
+    '「听着，我时间不多。」',
+    '「如果明天有人告诉你，我是自杀——请不要相信。」',
+    '「东西，我已经寄出去了。」',
+    '「他们跑不掉。」',
+    '电话在忙音中中断。通话时长：41秒。',
+    '09:10，警方来电：号码主人陈默，34岁，自由撰稿人，被发现死于自家公寓书房，现场初步判断为——自杀。',
+    '你握着手机，想起了那41秒。',
+    '警方结案之前，你有大约一天时间。去现场，查清一切。'
+  ],
+
+  /* ---------- 案情简报 ---------- */
+  brief: {
+    no: '案卷编号 MW-1219-007',
+    meta: [
+      ['死者', '陈默，男，34岁，自由撰稿人，「晨星文创」项目主笔'],
+      ['发现时间', '12月19日 08:02，保洁员周秀兰开门清扫时发现'],
+      ['发现地点', '临江花苑 9栋 21F 陈默公寓 · 书房'],
+      ['初步结论', '警方现场勘查后初步认定为「自缢身亡」，暂未立案侦查']
+    ],
+    doubts: [
+      '书房抽屉大开，文件被系统性翻找过，但贵重财物分文未动。',
+      '厨房垃圾桶内有一个被撕去一半标签的处方药瓶。',
+      '客厅老式挂钟停摆，指针停在 00:17。'
+    ],
+    note: '你是死者生前最后一个拨出电话的对象。带着这三个疑点，进入现场。'
+  },
+
+  /* ---------- 调查现场 ---------- */
+  areas: [
+    {
+      id: 'entry', name: '玄关', seal: '玄',
+      desc: '防盗门虚掩着，门内的灯还亮着。玄关的鞋摆得很整齐。',
+      items: [
+        { name: '门锁与把手', clue: 'E03',
+          foundText: '你蹲下身检查锁芯：完好，无撬压、无技术性开启的划痕。室内反锁旋钮处于打开状态——那晚，是有人开门进来，之后再没人锁门。' },
+        { name: '对门邻居王阿姨', clue: 'E15',
+          foundText: '对门的王阿姨开了条门缝，压低声音：「昨天晚上九点半吧，陈家吵得厉害，是个女的声音，喊了一句『你到底拿不拿回去』！后来摔了门……十点来钟，又听见一声关门，像是有人走了。」' }
+      ]
+    },
+    {
+      id: 'living', name: '客厅', seal: '厅',
+      desc: '沙发、茶几、老式挂钟。一只烟灰缸是干净的。空气里有淡淡的红酒酸味。',
+      items: [
+        { name: '停摆的挂钟', clue: 'E02',
+          foundText: '墙上的老式挂钟停了，指针停在 00:17。钟摆下挂着一把上弦的钥匙：这是一台每天都要上弦的老钟，上满只够走一天。它在00:17耗尽了发条，而此后，再没有人给它上过弦。' },
+        { name: '茶几上的两只酒杯', clue: 'E04',
+          foundText: '两只玻璃杯。一只残留红酒，杯壁上是死者的指纹；另一杯被冲洗过，但杯沿检出口红成分，杯底的指纹被仔细擦掉了。案发当晚，曾有一位女性和陈默一起喝过酒。' }
+      ]
+    },
+    {
+      id: 'kitchen', name: '厨房与阳台', seal: '厨',
+      desc: '厨房收拾得很干净。阳台的花盆排成一排，叶片上落着雨。',
+      items: [
+        { name: '垃圾桶', clue: 'E07',
+          foundText: '垃圾袋深处，一个药瓶。瓶身标签被撕去一半，残留处方信息：「惠宁诊所 · 林慧 · 艾司唑仑 0.5mg×2/晚」。瓶盖缺失，瓶身无指纹。而陈默自己的处方记录里，从来没有这种药。' },
+        { name: '阳台', clue: null,
+          foundText: '阳台门从内侧锁着，窗台积灰完好，花盆间距没有被碰动的痕迹。没有人从这里进出过。' }
+      ]
+    },
+    {
+      id: 'study', name: '书房', seal: '书',
+      desc: '尸体吊在书房横梁下，脚下的椅子倒在一旁。空气冷得像停尸间。',
+      items: [
+        { name: '尸体与缢痕', clue: 'E05',
+          foundText: '法医掀开衣领，你看见了关键的东西：颈部有两道索沟——一道水平环绕、深而宽，有生活反应；一道斜向上、浅而窄，与悬吊姿势的受力方向根本对不上。他是先被人勒昏的。上吊，是吊给活人看的。' },
+        { name: '警方初勘报告', clue: 'E06',
+          foundText: '你从勘查箱里抽出初检报告：心血中检出艾司唑仑（镇静催眠药），浓度远超治疗剂量；胃内容物为红酒，与茶几上的杯子一致。一个被药物放倒的人，不可能「自己上吊」。' },
+        { name: '被翻动的抽屉', clue: 'E08',
+          foundText: '书桌抽屉大开。文件被一沓沓翻开、又随手压回去——不是劫财，是找东西。陈默的日记里反复提到一本「蓝色账册」，此刻不在这里。翻找的人，知道自己在找什么。' },
+        { name: '镇纸下的回执', clue: 'E09',
+          foundText: '水晶镇纸下压着一张邮政挂号信收据：12月18日 17:24 寄出，收件人一栏写着——「云顿调查事务所」。那本账册的关键内容，在案发当天下午，已经寄给了你。' },
+        { name: '笔记本电脑', clue: 'E10',
+          foundText: '屏幕停在最后一篇未发送的文档：《关于晨星文创项目资金流向的举报材料（草稿）》。文中写道：「项目总编赵某，挪用项目款共计43万元，凭证已留存。」最后修改时间：12月18日 22:31。' },
+        { name: '死者的手机', clue: 'E11',
+          foundText: '通话记录的最后一页：23:47–23:52，三次拨出，全部指向同一个名字「赵凯」，其中23:52接通，时长1分12秒；00:17——拨给你，41秒；00:24，一次来自赵凯的来电接入，通话2分31秒。这是这部手机的最后一通电话。' },
+        { name: '绳结特写照片', clue: 'E12',
+          foundText: '法医拍的绳结特写：双手交叉、逆时针收紧的打法——典型的左利手（左撇子）习惯。可陈默是右撇子：右手指腹有常年握笔的茧，现场留下的签名笔迹也全部是右手。' }
+      ]
+    },
+    {
+      id: 'bedroom', name: '卧室', seal: '卧',
+      desc: '床铺整齐。床头柜上放着一副老花镜和一杯没喝完的水。',
+      items: [
+        { name: '床头的日记本', clue: 'E17',
+          foundText: '日记停在最后一页——\n12月14日：「蓝色账册记完了，每一笔都有凭证。够了。」\n12月16日：「药不能再加了。可我总觉得，有人在盯着。」\n12月18日：「今晚请沈曼过来，把动用存款的事说清楚。之后，我要把东西寄出去。」' },
+        { name: '衣帽间', clue: null,
+          foundText: '衣物悬挂整齐，没有被翻找的痕迹。凶手的目标，从来不是这里。' }
+      ]
+    }
+  ],
+
+  /* ---------- 线索库 ---------- */
+  clues: {
+    E01: { title: '午夜来电记录', type: '证言',
+      detail: '12月19日 00:17，来电41秒。男声低哑，背景有雨声与挂钟滴答声：「如果明天有人告诉你，我是自杀——请不要相信。」「东西，我已经寄出去了。」来电者：陈默本人。' },
+    E02: { title: '停摆的挂钟', type: '现场', key: false,
+      detail: '老式挂钟发条老化，上满只能走约二十四小时。据沈曼所说（可向她印证），陈默每晚零点过后风雨无阻地给它上弦，十年没断过。钟在12月19日00:17耗尽了发条——来电背景里的滴答声证明，00:17时它还在走，他还活着。可此后钟一直停着：这个十年没断过习惯的人，那一晚再没能碰它。' },
+    E03: { title: '门锁勘验记录', type: '法医',
+      detail: '锁芯完好，无撬压、无技术性开启痕迹，室内反锁旋钮处于打开状态。结论：死者自行开门，或凶手持有钥匙——凶手是被人放进来的，是熟人。' },
+    E04: { title: '两只酒杯', type: '物证',
+      detail: '一只杯残有红酒（死者指纹）；另一杯被冲洗过，但杯沿检出口红成分，杯底指纹被擦拭。案发当晚21点前后，曾有女性与死者同饮。' },
+    E05: { title: '缢痕勘验（法医）', type: '法医', key: true,
+      detail: '颈部两道索沟：一道水平环绕、深而宽、有生活反应；一道斜向上、浅而窄，与悬吊受力方向不符。死者系先被勒昏，后被吊起——「上吊」是伪装。' },
+    E06: { title: '血检报告', type: '法医', key: true,
+      detail: '心血中检出艾司唑仑（镇静催眠药），浓度远超治疗剂量；胃内容物为红酒，与现场酒杯一致。死者在失去意识的状态下被人勒毙。' },
+    E07: { title: '无盖的处方药瓶', type: '物证', key: true,
+      detail: '厨房垃圾桶内。标签被撕去一半：「惠宁诊所 · 林慧 · 艾司唑仑 0.5mg×2/晚」。原装50片装，瓶内残粉结块——有人碾碎过大量药片。瓶盖缺失、瓶身无指纹。陈默本人的处方记录中没有此药——药不是他的。' },
+    E08: { title: '被翻动的书房', type: '现场',
+      detail: '抽屉大开，文件被系统性翻找后压回原位，财物分文未动。独缺陈默日记中多次提到的「蓝色账册」。翻找者目标明确，知道自己在找什么。' },
+    E09: { title: '挂号信回执', type: '书证',
+      detail: '书桌镇纸下：12月18日 17:24 寄出挂号信，收件人「云顿调查事务所」——也就是你。账册的关键内容，在案发当天下午已寄出。' },
+    E10: { title: '举报材料草稿', type: '书证', key: true,
+      detail: '电脑最后一份未发送文档：《关于晨星文创项目资金流向的举报材料（草稿）》，指出「项目总编赵某挪用项目款43万元，凭证已留存」。修改时间：12月18日 22:31。' },
+    E11: { title: '最后的通话记录', type: '书证', key: true,
+      detail: '23:47–23:52，三次拨出均为「赵凯」，23:52接通1分12秒；00:17 拨给你，41秒；00:24 赵凯来电接入，通话2分31秒。这是死者手机上的最后一通电话。赵凯案发当晚与死者通话两次。' },
+    E12: { title: '绳结特写照片', type: '法医', key: true,
+      detail: '横梁绳结为双手交叉、逆时针收紧打法，系典型左利手（左撇子）习惯。而死者陈默为右利手——打结的，另有其人。' },
+    E13: { title: '保洁员的目击', type: '证言', key: true,
+      detail: '周秀兰补充证词：01:05左右，一名穿深灰色长风衣、拎黑色公文包的男子从21F走楼梯匆匆下楼，未乘电梯。她当晚接私活，在大厅一直等到凌晨，因怕丢工作起初不敢说。' },
+    E14: { title: '惠宁诊所登记本', type: '书证',
+      detail: '林慧交出的访客登记：12月10日「赵凯，失眠复诊，取药艾司唑仑」；12月18日 15:00 陈默预约咨询，16:40离开时对助理说：「有人要害我，帮我留证据。」' },
+    E15: { title: '邻居的证词', type: '证言',
+      detail: '对门王阿姨：21:30 陈家传来激烈争吵，女声喊「你到底拿不拿回去」，随后摔门；约22:00 听到一声关门，疑似有人离开。' },
+    E16: { title: '赵凯的细节', type: '证言', key: true,
+      detail: '询问时的观察记录：赵凯惯用左手转笔、左手签字；椅背上搭着一件深灰色长风衣，脚边放着一只黑色公文包。他自称当晚十一点就睡了，却承认接过陈默的电话，辩称「说了不到一分钟」——与23:52那通1分12秒、00:24那通2分31秒的记录都对不上。' },
+    E17: { title: '陈默的日记', type: '书证',
+      detail: '「12月14日：蓝色账册记完了，每一笔都有凭证。」「12月16日：药不能再加了。可我总觉得，有人在盯着。」「12月18日：今晚请沈曼过来，把动用存款的事说清楚。之后，我要把东西寄出去。」' }
+  },
+
+  /* ---------- 嫌疑人 ---------- */
+  suspects: [
+    {
+      id: 'zhao', name: '赵凯', age: '34岁', role: '晨星文创 · 项目总编',
+      color: '#7a5c43',
+      verdictNote: '因涉嫌故意杀人罪被依法逮捕。面对缢痕、药瓶与通话记录的证据链，他的辩解一句比一句苍白。',
+      desc: '陈默的大学室友兼合伙人，掌管项目财务。近半年项目「资金紧张」，团队工资已拖欠两月。左撇子，常年穿一件深灰色长风衣。',
+      testimony: [
+        { t: '案发当晚我十一点就睡了，在家，一个人。', flag: 'E11' },
+        { t: '陈默最近只跟我聊工作，我们没什么矛盾。', flag: 'E10' },
+        { t: '他没给我打过电话。我真不知道他出了什么事。', flag: 'E11' },
+        { t: '艾司唑仑？我吃的是褪黑素，那种处方药我从没碰过。', flag: 'E07' }
+      ],
+      qa: [
+        { q: '案发当晚你在哪里？',
+          a: '在家。十一点就睡了，我一个人住，没人能证明——不过没人证明也不算罪，对吧？' },
+        { q: '你和陈默最后一次说话是什么时候？',
+          a: '记不清了……好像白天有过一次工作通话。我们最近没什么私交，他忙着写他的东西，我忙着填项目的窟窿。' },
+        { q: '你们住得远吗？',
+          a: '同一个小区，9栋和11栋，走路两分钟。怎么，这也有问题？' },
+        { q: '晨星文创最近经营得怎么样？',
+          a: '难。项目款拖了两个月，团队人心惶惶。陈默是最早的投资人，他的压力比我大——这话我说真的。' }
+      ],
+      present: {
+        E11: {
+          lines: [
+            '你把通话记录推到他面前：23:52接通1分12秒；00:24通话2分31秒。',
+            '赵凯的手指僵住了。半晌，他擦了擦额角：「……好吧，他打过。可我们就说了不到一分钟，我以为他喝多了，就挂了！后来那通……我发誓我没去过他那儿！」'
+          ],
+          note: '他否认了一切。但你注意到三件事：他始终用左手转笔、左手签字；椅背上搭着一件深灰色长风衣；脚边放着一只黑色公文包。',
+          reveal: 'E16'
+        },
+        E10: {
+          lines: [
+            '他把电脑截图扫了一眼，忽然笑了：「举报材料？那是他单方面的指控。我是总编，我会挪自己项目的钱？他最近状态不好，你们应该查查他的病历。」',
+            '强装镇定。但你注意到，他握杯的右手袖口在微微发抖。'
+          ],
+          note: null, reveal: null
+        },
+        E07: {
+          lines: [
+            '「艾司唑仑？」他挑了挑眉，「我失眠只吃褪黑素。处方药依赖性强，我从来不吃——你去查我的就医记录。」'
+          ],
+          note: null, reveal: null
+        },
+        E16: {
+          lines: [
+            '你再次指出他的左撇子习惯和那件风衣。他盯着自己的手看了两秒：「……用哪只手签字是我的自由。风衣，满大街都是。」'
+          ],
+          note: null, reveal: null
+        },
+        E14: {
+          lines: [
+            '你把惠宁诊所的登记本翻到12月10日那一页，推到他面前。',
+            '他盯着自己的签名，喉结动了一下：「……复诊开药，很正常。我说我不吃，只是不想被人当成有病。」'
+          ],
+          note: '「从没碰过」，变成了「不想被人当成有病」。他刚才说的是谎话。',
+          reveal: null
+        },
+        E13: {
+          lines: [
+            '「01:05，一个穿深灰风衣、拎黑色公文包的男人，走楼梯下了楼。」你一字一句地复述。',
+            '「那天夜里我在家。」他的声音低了半度，「风衣、公文包……满街都是。」'
+          ],
+          note: null, reveal: null
+        },
+        E12: {
+          lines: [
+            '你亮出绳结的特写：「双手交叉，逆时针收紧——左手的打法。」',
+            '他的左手在桌下蜷了一下，很快又摊开：「你想说什么？左撇子，全国有几千万。」'
+          ],
+          note: null, reveal: null
+        }
+      },
+      presentDefault: '他扫了一眼证据，向后靠进椅背：「这条证据，和我有什么关系？」'
+    },
+    {
+      id: 'shen', name: '沈曼', age: '29岁', role: '插画师 · 陈默的未婚妻',
+      color: '#8a4a55',
+      verdictNote: '隐瞒被澄清后不再列为嫌疑人。她搬离了那座公寓，带走了没画完的订婚稿。',
+      desc: '与陈默相识三年，原定下月订婚。性格温和，近两周却明显心事重重。',
+      testimony: [
+        { t: '案发当晚我在家赶稿，看了会儿剧，没出过门。', flag: 'E04' },
+        { t: '我们感情很好，下个月就订婚了，他不可能有事瞒我。', flag: 'E15' },
+        { t: '那笔钱？什么钱？我不知道你在说什么。', flag: 'E17' }
+      ],
+      qa: [
+        { q: '案发当晚你在哪里？',
+          a: '在家赶稿……画到很晚才睡。他出事的消息，我是早上刷到群里才知道的。' },
+        { q: '陈默有什么固定的习惯吗？',
+          a: '有。每晚零点过后给那台老挂钟上弦，风雨无阻——那钟的发条老得厉害，上满也就勉强走一天。他说那是他外婆留下的。' },
+        { q: '你们最近聊过钱的事吗？',
+          a: '……没有。他从不跟我聊公司的事。我们聊画稿，聊订婚旅行，聊猫。' }
+      ],
+      present: {
+        E04: {
+          lines: [
+            '你把口红印的检验结果放在桌上。她沉默了很久，眼泪先掉下来。',
+            '「……是我。那晚我去了。他挪用了我们买房的钱，垫给了公司……我气坏了，吼了他一句『你到底拿不拿回去』，他摔门进了书房。我一个人坐了半个钟头，十点整，把自己的杯子冲干净、擦掉指纹，拎包走了——我不想让人知道我来过。我不敢说，我怕你们怀疑我……」',
+            '「可我们是吵架，不是仇恨。我爱他。」'
+          ],
+          note: '时间、声音、那句台词，与邻居王阿姨的证词完全吻合：21:30争吵，22:00离开。之后再没回去过。那只被冲洗、擦拭过的杯子，也有了来历。',
+          reveal: null
+        },
+        E15: {
+          lines: [
+            '「……你们连这个都查到了。」她咬着嘴唇，「是，我吼了他。可那只是钱的事，我们和好过很多次，比这凶的架都吵过——我不会因为他动了我的存款就杀他。」'
+          ],
+          note: null, reveal: null
+        },
+        E17: {
+          lines: [
+            '你翻开日记最后一页给她看。她的手指停在那行字上：「把动用存款的事说清楚」……',
+            '「原来他早打算告诉我了。」她把日记轻轻合上，「我不是想瞒你们，我是没法接受——他在安排后事一样地安排那顿谈话，然后人就没了。」'
+          ],
+          note: null, reveal: null
+        },
+        E02: {
+          lines: [
+            '「钟停在00:17……」她盯着照片看了很久，「他每晚零点过后上弦，一天都没断过。要是那晚他没事，他一定会给钟上弦的。」',
+            '这句话，让00:17之后的时间有了重量。'
+          ],
+          note: null, reveal: null
+        }
+      },
+      presentDefault: '她摇了摇头：「这个我真的不知道。你们去问该问的人吧。」'
+    },
+    {
+      id: 'lin', name: '林慧', age: '41岁', role: '惠宁诊所 · 心理咨询师',
+      color: '#4a6b6e',
+      verdictNote: '因处方管理失职被诊所停职。她交出的访客登记本，成了撬开案情的关键一环。',
+      desc: '陈默的主治咨询师，从业十五年。处方管理严格，在业内口碑很好。',
+      testimony: [
+        { t: '陈默的睡眠问题已经好转，上周之后我建议他停药了。', flag: 'E14' },
+        { t: '艾司唑仑？我从来没有给陈默开过这种药。', flag: 'E07' },
+        { t: '他情绪很稳定，从没提过什么「有人要害我」。', flag: 'E14' }
+      ],
+      qa: [
+        { q: '陈默最近的状态怎么样？',
+          a: '情绪低落，睡眠差，但没有自伤倾向——作为心理咨询师我可以负责任地说。上周我还建议他停药。' },
+        { q: '你给他开过哪些药？',
+          a: '早期的助眠处方，很温和，医院都能查到记录。艾司唑仑？我没有给他开过这种药。' },
+        { q: '案发当天下午他来过诊所吗？',
+          a: '……没有。那天下午我在带团体辅导，没有接待过他。' }
+      ],
+      present: {
+        E07: {
+          lines: [
+            '你把药瓶放在她面前，处方笺上是她的签名。她的脸色变了。',
+            '「……这是诊所的处方，没错。但不是我开给陈默的！登记本给你——你自己看，是谁在12月10号取的药。」',
+            '「处方管理是我的疏忽，我怕说了会吊销执照……对不起。对不起。」'
+          ],
+          note: '她交出了诊所的访客登记本。',
+          reveal: 'E14'
+        },
+        E14: {
+          lines: [
+            '「……既然你都看到登记本了。」她摘下眼镜，「陈默那天下午来过，16:40离开的时候，他对助理说：『有人要害我，帮我留证据。』我当时以为是妄想加重的表现，没有记入档案。」',
+            '「现在看来，他比我们都清醒。」'
+          ],
+          note: null, reveal: null
+        },
+        E02: {
+          lines: [
+            '「挂钟？」她想了想，「他跟我提过——那是他唯一坚持了十年的习惯。他说，只要钟还在走，他就还在撑着。」'
+          ],
+          note: null, reveal: null
+        }
+      },
+      presentDefault: '她垂下眼睛：「这是咨询内容，我有保密义务。除非你拿到许可。」'
+    },
+    {
+      id: 'zhou', name: '周秀兰', age: '52岁', role: '恒安物业 · 保洁员',
+      color: '#5c6b4a',
+      verdictNote: '她说出了那晚看到的一切。那件深灰风衣，成了压垮凶手的最后一根稻草。',
+      desc: '负责这栋楼两个楼层的保洁，第一个发现尸体。手里总攥着一块抹布，说话时不敢看你。',
+      testimony: [
+        { t: '18号晚上六点我就打扫完走了，之后没回去过。', flag: 'E13' },
+        { t: '19号早上开门做保洁，门没锁死，一推就开……人、人就吊在书房。', flag: null },
+        { t: '那天夜里楼道里？我早就睡了，什么都没看见。', flag: 'E13' }
+      ],
+      qa: [
+        { q: '你每天负责哪些楼层？',
+          a: '19层和21层。陈先生家我做了两年，人很客气，过年还给包红包。' },
+        { q: '发现尸体时是什么情形？',
+          a: '门没锁死，一推就开……人就吊在书房。我腿都软了，是扶着墙去报的警。' },
+        { q: '18号晚上你在哪儿？',
+          a: '六点打扫完就走了，回了家。（她的手，把抹布又攥紧了一分。）' }
+      ],
+      present: {
+        E05: {
+          lines: [
+            '你告诉她：「这不是自杀。他是被人杀的。」',
+            '她攥着抹布的手抖了一下，半天，声音低得几乎听不见：「……其实那晚我接了两单私活，做完一层，在楼下大厅等着上去做另一单……一直等到一点多。」',
+            '「01:05，一个穿深灰风衣的男人从楼上走楼梯下来，走得急，拎着个黑色公文包，没坐电梯。我怕说私活的事丢工作，就……就没敢讲。」'
+          ],
+          note: '她终于说出了那晚的目击。',
+          reveal: 'E13'
+        },
+        E13: {
+          lines: [
+            '「01:05，对，就是那个点。楼道的声控灯一闪一闪的，我没看清脸——但那件深灰风衣、那个黑色公文包，我记得清清楚楚。」',
+            '「警察同志……哦不，大侦探，他下楼的时候，我在大厅里，我们中间就隔着十来米。」'
+          ],
+          note: null, reveal: null
+        },
+        E03: {
+          lines: [
+            '「门没锁死，一推就开……陈先生每晚睡前一定反锁，我做了两年，他从没忘过。除非是有人进来过、又走了，没人再管过这扇门。」'
+          ],
+          note: null, reveal: null
+        }
+      },
+      presentDefault: '她搓着抹布：「我就是个打扫的，这些我不懂。」'
+    }
+  ],
+
+  /* ---------- 线索关联 ---------- */
+  links: [
+    { id: 'R1', combo: ['E05', 'E06'], core: true,
+      title: '结论一：他杀确证',
+      text: '死者先被大剂量镇静剂放倒，随后被人勒毙，再吊上横梁伪造自杀。「自杀」的结论不成立——这是一起谋杀。' },
+    { id: 'R2', combo: ['E12', 'E16'], core: true,
+      title: '结论二：绳结指向左撇子',
+      text: '横梁绳结是左撇子的习惯打法，死者却是右利手。询问中观察到的赵凯——左手转笔、左手签字，与绳结特征完全吻合。' },
+    { id: 'R3', combo: ['E10', 'E11'], core: true, unlock: '赵凯的作案时间窗口已锁定',
+      title: '结论三：死前的对峙',
+      text: '陈默写完举报材料一个多小时后（22:31→23:47），连续三次拨打赵凯；00:24赵凯又打来2分31秒——这是陈默生前的最后一通电话。举报材料指向的「赵某」，正被死者以证据相逼。' },
+    { id: 'R4', combo: ['E07', 'E14'], core: true,
+      title: '结论四：药瓶溯源',
+      text: '垃圾桶药瓶出自惠宁诊所，而登记本显示：12月10日，赵凯以「失眠复诊」名义在此取了艾司唑仑。能拿到这种药的人里，有赵凯。' },
+    { id: 'R5', combo: ['E13', 'E16'], core: true,
+      title: '结论五：01:05的逃离者',
+      text: '01:05拎着黑色公文包、走楼梯逃离现场的深灰风衣男子，与赵凯的风衣和脚边的黑色公文包吻合。而这个时间，恰好在00:24那通电话之后——正是赵凯登门的窗口。' },
+    { id: 'R6', combo: ['E04', 'E15'], core: false,
+      title: '结论：沈曼当晚在场',
+      text: '口红印与邻居听到的争吵吻合——沈曼隐瞒了当晚到访，21:30争吵、22:00离开。她隐瞒是因为挪用存款的家事，而非行凶。' },
+    { id: 'R7', combo: ['E03', 'E08'], core: true, unlock: '凶手身份已收敛至熟人圈',
+      title: '结论六：熟人 · 直奔账册',
+      text: '无撬痕的门锁说明死者开门迎凶；书房被精准翻找、财物未动，说明凶手是熟人，目标自始至终只有一个——蓝色账册。' },
+    { id: 'R8', combo: ['E01', 'E02'], core: false,
+      title: '结论：00:17，他还活着',
+      text: '挂钟停在00:17，滴答声与来电背景音吻合——那通电话正是从这间客厅打出的。00:17时，陈默还活着，在等一个他以为会来的人。' },
+    { id: 'R9', combo: ['E08', 'E09'], core: false,
+      title: '结论：凶手扑空了',
+      text: '账册已在案发当天17:24寄出。凶手深夜翻遍书房，一无所获——他要毁灭的东西，早已离开那间屋子。' },
+    { id: 'R10', combo: ['E10', 'E17'], core: false,
+      title: '结论：完整的证据链',
+      text: '日记与举报材料互相印证：蓝色账册逐笔记录了晨星项目的资金流向，与43万元挪用款的指控构成完整证据链。' }
+  ],
+
+  /* ---------- 最终审判 ---------- */
+  final: {
+    killer: 'zhao',
+    methods: [
+      { id: 'w1', text: '镇静剂混入红酒，待其昏迷后勒杀，再吊上横梁伪装自缢' },
+      { id: 'w2', text: '胰岛素过量注射导致低血糖死亡，伪装成猝死' },
+      { id: 'w3', text: '趁死者醉酒推下高楼，布置成坠楼现场' },
+      { id: 'w4', text: '一氧化碳中毒伪装成煤气意外' }
+    ],
+    correctMethod: 'w1',
+    evidencePool: ['E02', 'E05', 'E06', 'E07', 'E10', 'E11', 'E12', 'E13', 'E16'],
+    motives: [
+      { id: 'm1', text: '挪用43万项目款即将败露，杀人灭口并夺回账册' },
+      { id: 'm2', text: '与死者存在情感纠葛，因爱生恨' },
+      { id: 'm3', text: '争夺保险金或遗产' },
+      { id: 'm4', text: '违规开药被死者威胁，被迫灭口' },
+      { id: 'm5', text: '与死者积怨已久的私人恩怨' }
+    ],
+    correctMotive: 'm1'
+  },
+
+  /* ---------- 真相 ---------- */
+  truth: [
+    '案发当天，17:24，陈默在邮政所寄出蓝色账册；22:31，他写完举报材料草稿。他知道，天亮之后，晨星文创的窟窿将无法掩盖。',
+    '21:30，未婚妻沈曼发现了动用购房存款的事，两人爆发争吵。22:00，她擦净自己的杯子，愤然离开——她与案件无关，她的隐瞒只是恐惧。',
+    '23:47，陈默三次拨打总编赵凯的电话。23:52，赵凯接听了1分12秒。电话里，陈默只说了一件事：账册，已经寄出去了。',
+    '00:17，陈默拨通了云顿调查事务所，也就是你的电话：「如果有人告诉你，我是自杀——请不要相信。」那是他留下的最后一份保险。',
+    '00:24，赵凯主动来电，通了2分31秒。00:30左右，他带着碾碎的艾司唑仑登门——那是他12月10日在惠宁诊所复诊失眠时取的药。陈默为他开了门，他以为，还有得谈。',
+    '谈判破裂。赵凯把药粉倒进陈默的红酒。待其昏迷后，用绳索勒毙，再将尸体吊上书房横梁，伪造自杀。打结的时候，他用的是左手——一个改不掉了一辈子的习惯。',
+    '他翻遍了书房的抽屉，只找到一张邮政回执：账册已于当天下午寄出，收件人——云顿调查事务所。也就是你。',
+    '01:05，他拎着公文包从楼梯仓皇而下，被在大厅等私活的保洁员周秀兰看在眼里。他不知道，缢痕、药瓶、绳结、通话记录，早已替死者说完了所有的话。',
+    '你没有相信。案件告破。'
+  ],
+
+  /* ---------- 分级提示（手记） ---------- */
+  hints: [
+    '先从死亡本身入手：缢痕、血检和现场出血量之间，藏着「自杀」结论的第一个破绽。',
+    '一个被药物放倒的人，不可能自己爬上椅子。谁把药放进了那杯红酒里？——注意两只酒杯，其中一只被冲洗过。',
+    '赵凯说「没打过电话」，通话记录上有两次深夜通话；他说「不吃处方药」，惠宁诊所登记本上有他的名字。',
+    '绳结是左撇子的打法，死者却是右利手。四个人里，谁惯用左手？',
+    '把线索收全再合：缢痕与血检、药瓶与诊所登记、通话记录与绳结、保洁员目击与赵凯衣着——几组一对，链条就闭环了。'
+  ],
+
+  rankMeta: {
+    S: { name: '王牌调查员', title: 'S级 · 铁证如山', tagline: '完整还原作案过程，所有核心证据闭环',
+      endings: [
+        '你把完整的证据链摆上桌面：通话记录证明对峙，绳结与目击锁定身份，药瓶与登记本溯源凶器，缢痕与血检推翻自杀。检察部门当天批准逮捕。',
+        '赵凯在审讯室里沉默了三个小时，最后只问了一句：「那本账册，到底寄到哪儿了？」',
+        '蓝色账册随后被移交警方，内附陈默的手写字条：「如果我出事，请把它交给一个较真的人。」——你，没有辜负这行字。'
+      ] },
+    A: { name: '资深调查员', title: 'A级 · 案件告破', tagline: '指控成立，主要证据闭环，个别环节仍需补强',
+      endings: [
+        '你的指控成立，赵凯被立案侦查。但你的证据链上还留着几个缺口——辩方律师抓住了每一处「孤证」。',
+        '案件可以定，却还没有到无懈可击的程度。真凶在押，迷雾散了大半，剩下的那一角，需要更完整的证据去封死。'
+      ] },
+    B: { name: '合格调查员', title: 'B级 · 证据链仍有缺口', tagline: '找到了凶手，但现有证据还撑不起完整的指控',
+      endings: [
+        '你的方向是对的，但证据链残缺不全：作案手法与动机之间仍有断层，关键推理没有走完。',
+        '检方将案件退回补充侦查。凶手没有落网——他还在迷雾的另一端，等着你把链条补完整。'
+      ] },
+    C: { name: '见习调查员', title: 'C级 · 指控勉强成立', tagline: '证据链存在明显断裂',
+      endings: [
+        '你指对了人，但提交的证据与推理远不足以说服任何人。案件勉强结案，卷宗里留下的空白比答案还多。',
+        '真凶虽然落网，但证据链每一环都摇摇欲坠。检方私下提醒：若不是凶手最终认罪，这案子连起诉都困难。'
+      ] }
+  }
+};
+
+</script>
+<script>
+window.SFX = (function () {
+  'use strict';
+  var ctx = null;
+  var muted = (function () {
+    try { return localStorage.getItem('miwu_sound_muted') === '1'; } catch (e) { return false; }
+  })();
+  function ensureCtx() {
+    if (!ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(freq, dur, type, gainVal, opts) {
+    var c = ensureCtx(); if (!c) return;
+    opts = opts || {};
+    var osc = c.createOscillator(), g = c.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, c.currentTime);
+    if (opts.slideTo) osc.frequency.exponentialRampToValueAtTime(opts.slideTo, c.currentTime + dur);
+    g.gain.setValueAtTime(0, c.currentTime);
+    g.gain.linearRampToValueAtTime(gainVal, c.currentTime + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+    if (opts.lowpass) {
+      var f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = opts.lowpass;
+      osc.connect(f); f.connect(g);
+    } else { osc.connect(g); }
+    g.connect(c.destination);
+    osc.start(c.currentTime); osc.stop(c.currentTime + dur + 0.05);
+  }
+  function noise(dur, gainVal, opts) {
+    var c = ensureCtx(); if (!c) return;
+    opts = opts || {};
+    var len = Math.floor(c.sampleRate * dur);
+    var buf = c.createBuffer(1, len, c.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    var src = c.createBufferSource(); src.buffer = buf;
+    var g = c.createGain(), f = c.createBiquadFilter();
+    f.type = opts.type || 'bandpass'; f.frequency.value = opts.freq || 1200;
+    if (opts.q) f.Q.value = opts.q;
+    g.gain.setValueAtTime(gainVal, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+    src.connect(f); f.connect(g); g.connect(c.destination);
+    src.start(c.currentTime); src.stop(c.currentTime + dur + 0.05);
+  }
+  var sounds = {
+    click: function () { tone(800, 0.05, 'sine', 0.025); },
+    clue: function () { tone(660, 0.12, 'sine', 0.06); setTimeout(function () { tone(880, 0.12, 'sine', 0.07); }, 60); },
+    keyClue: function () { noise(0.02, 0.05, { freq: 1800 }); tone(110, 0.35, 'sine', 0.10); tone(220, 0.35, 'triangle', 0.05); },
+    linkOk: function () { noise(0.02, 0.06, { freq: 1200 }); tone(80, 0.5, 'sine', 0.12); },
+    linkFail: function () { tone(300, 0.28, 'sawtooth', 0.05, { slideTo: 150, lowpass: 900 }); },
+    reject: function () { tone(196, 0.6, 'sine', 0.09); tone(147, 0.6, 'sine', 0.07); },
+    ending: function () { [523, 659, 784].forEach(function (f, i) { setTimeout(function () { tone(f, 1.2, 'sine', 0.07); }, i * 80); }); },
+    modalOpen: function () { tone(440, 0.12, 'triangle', 0.035, { slideTo: 330 }); },
+    modalClose: function () { tone(330, 0.10, 'triangle', 0.03, { slideTo: 440 }); },
+    reveal: function () { tone(988, 0.15, 'sine', 0.075); },
+    type: function () { noise(0.015, 0.015, { freq: 3000, q: 8 }); }
+  };
+  function play(name) { if (muted) return; var fn = sounds[name]; if (fn) { try { fn(); } catch (e) {} } }
+  function setMuted(v) { muted = !!v; try { localStorage.setItem('miwu_sound_muted', muted ? '1' : '0'); } catch (e) {} }
+  function toggle() { setMuted(!muted); return muted; }
+  function isMuted() { return muted; }
+  return { play: play, toggle: toggle, isMuted: isMuted };
+})();
+</script>
+  <script>
+/* ============================================================
+   迷雾档案 · 引擎层（game.js）
+   依赖 data.js 中的 window.CASE；页面骨架见 index.html
+   ============================================================ */
+(function () {
+  'use strict';
+  var C = window.CASE;
+  var state = null;
+
+  /* ---------------- 工具 ---------------- */
+  function $(s) { return document.querySelector(s); }
+  function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html !== undefined) n.innerHTML = html;
+    return n;
+  }
+  function clue(id) { return C.clues[id]; }
+  function found(id) { return state.found.indexOf(id) >= 0; }
+  function linkUnlocked(id) { return state.links.indexOf(id) >= 0; }
+
+  /* ---------------- 存档 ---------------- */
+  function defaultState() {
+    return {
+      stage: 'home',        // home / prologue / playing / ended
+      proIdx: 0,
+      found: [],            // 已获线索 id
+      links: [],            // 已解锁关联 id
+      questioned: [],       // 已询问过（提问/出证）的嫌疑人 id
+      presented: {},        // { suspectId: [clueId,...] } 已出示过的证据
+      v: { suspect: null, evidences: [], motive: null, method: null }, // 审判页选择（跨tab保留）
+      qaOpen: {},           // { suspectId: [qa索引,...] } 审问展开状态
+      wrongLinks: 0,
+      attempts: 0,
+      finished: false,
+      report: null,
+      hintLevel: 0,         // 分级提示已展示到第几级
+      reportSoundPlayed: false
+    };
+  }
+  function save() {
+    if (!state) return;
+    try { localStorage.setItem(C.saveKey, JSON.stringify(state)); } catch (e) { /* 隐私模式忽略 */ }
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(C.saveKey);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s || !s.found) return null;
+      // 旧存档兼容：补齐新增字段
+      var def = defaultState();
+      Object.keys(def).forEach(function (k) {
+        if (s[k] === undefined) s[k] = def[k];
+      });
+      return s;
+    } catch (e) { return null; }
+  }
+
+  /* ---------------- 屏幕切换 ---------------- */
+  var SCREENS = ['home', 'prologue', 'brief', 'scene', 'evidence', 'suspects', 'links', 'verdict', 'report'];
+  var NAV = [
+    ['brief', '案情'], ['scene', '现场'], ['evidence', '证据'],
+    ['suspects', '嫌疑人'], ['links', '推理'], ['verdict', '审判']
+  ];
+  function showScreen(name) {
+    SCREENS.forEach(function (s) {
+      var n = $('#scr-' + s);
+      if (n) n.classList.toggle('active', s === name);
+    });
+    var playing = state && name !== 'home' &&
+      (state.stage === 'playing' || state.finished);
+    $('#topbar').classList.toggle('hidden', !playing);
+    if (playing) {
+      $$('#topbar .tab').forEach(function (t) {
+        t.classList.toggle('on', t.getAttribute('data-nav') === name);
+      });
+    } else {
+      $$('#topbar .tab').forEach(function (t) { t.classList.remove('on'); });
+    }
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------------- 弹窗 / 提示 ---------------- */
+  function openModal(inner) {
+    var box = $('#modal-box');
+    box.innerHTML = '';
+    var close = el('button', 'modal-close', '关闭');
+    close.onclick = closeModal;
+    box.appendChild(close);
+    box.appendChild(inner);
+    $('#modal').classList.add('show');
+    window.SFX.play('modalOpen');
+  }
+  function closeModal() {
+    $('#modal').classList.remove('show');
+    window.SFX.play('modalClose');
+    refreshActive();
+  }
+  function refreshActive() {
+    if (!state) return;
+    var a = document.querySelector('.screen.active');
+    if (!a) return;
+    if (a.id === 'scr-scene') renderScene();
+    else if (a.id === 'scr-evidence') renderEvidence();
+    else if (a.id === 'scr-suspects') renderSuspects();
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  /* 推理成立印章动画 */
+  function stamp(text) {
+    var old = document.querySelector('.stamp');
+    if (old) old.remove();
+    var d = el('div', 'stamp', text);
+    document.body.appendChild(d);
+    setTimeout(function () { d.classList.add('stamp-out'); }, 900);
+    setTimeout(function () { d.remove(); }, 1400);
+  }
+
+  function addClue(id, silent) {
+    if (!id || found(id)) return false;
+    state.found.push(id);
+    save();
+    if (!silent) {
+      var c = clue(id);
+      toast((c.key ? '【核心物证】' : '获得线索 ') + id + '「' + c.title + '」');
+      if (c.key) { stamp('核心物证'); window.SFX.play('keyClue'); }
+      else { window.SFX.play('clue'); }
+    }
+    return true;
+  }
+
+  /* ---------------- 首页 ---------------- */
+  function renderHome() {
+    var s = load();
+    var wrap = $('#home-actions');
+    wrap.innerHTML = '';
+    function btn(text, cls, fn, disabled) {
+      var b = el('button', 'btn ' + (cls || ''), text);
+      if (disabled) b.disabled = true;
+      else b.onclick = fn;
+      wrap.appendChild(b);
+    }
+    if (s && s.stage === 'prologue') {
+      btn('继续序章', 'primary', function () { state = s; resumePrologue(); });
+      btn('重新开始', '', confirmNew);
+      wrap.appendChild(el('p', 'home-saveinfo', '序章进行中 · 已播 ' + (s.proIdx || 0) + '/' + C.prologue.length + ' 行'));
+    } else if (s && (s.stage === 'playing' || s.finished)) {
+      btn('继续调查', 'primary', function () {
+        state = s;
+        if (s.finished && s.report) { renderReport(); showScreen('report'); }
+        else { renderScene(); renderEvidence(); showScreen('scene'); }
+      });
+      btn('重新开始案件', '', confirmNew);
+      wrap.appendChild(el('p', 'home-saveinfo', '本机存档：线索 ' + s.found.length + '/' + Object.keys(C.clues).length + ' · 关联 ' + s.links.length + '/' + C.links.length + ' · 已审问 ' + s.questioned.length + '/' + C.suspects.length + (s.finished ? ' · 已结案' : '')));
+    } else {
+      btn('开始调查', 'primary', startPrologue);
+    }
+    btn('案件档案', '', function () { renderBrief(); showScreen('brief'); }, false);
+  }
+  function confirmNew() {
+    openModal((function () {
+      var d = el('div', 'modal-inner');
+      d.appendChild(el('h3', '', '重新开始？'));
+      d.appendChild(el('p', 'modal-text', '当前存档将被清除，案件从序章重新开始。'));
+      var row = el('div', 'btn-row');
+      var yes = el('button', 'btn danger', '确认重开');
+      yes.onclick = function () { closeModal(); startPrologue(); };
+      var no = el('button', 'btn ghost', '取消');
+      no.onclick = closeModal;
+      row.appendChild(yes); row.appendChild(no);
+      d.appendChild(row);
+      return d;
+    })());
+  }
+
+  /* ---------------- 序章（打字机） ---------------- */
+  var proIdx = 0;
+  var proTyping = null;   // 定时器
+  var proChar = 0;
+  var proFull = '';
+  var proEl = null;       // 正在打字的行
+  function startPrologue() {
+    state = defaultState();
+    state.stage = 'prologue';
+    state.proIdx = 0;
+    save();
+    beginPrologue();
+  }
+  function resumePrologue() { beginPrologue(); }
+  function beginPrologue() {
+    proIdx = state.proIdx || 0;
+    stopTyping(true);
+    showScreen('prologue');
+    var box = $('#prologue-lines');
+    box.innerHTML = '';
+    for (var i = 0; i < proIdx; i++) {
+      box.appendChild(el('p', 'pro-line show', C.prologue[i]));
+    }
+    updatePrologueHint();
+    box.scrollTop = box.scrollHeight;
+  }
+  function startTyping() {
+    proFull = C.prologue[proIdx];
+    proChar = 0;
+    proEl = el('p', 'pro-line show typing', '');
+    $('#prologue-lines').appendChild(proEl);
+    proTyping = setInterval(function () {
+      proChar++;
+      if (proChar % 3 === 0) window.SFX.play('type');
+      proEl.textContent = proFull.slice(0, proChar);
+      var box = $('#prologue-lines');
+      box.scrollTop = box.scrollHeight;
+      if (proChar >= proFull.length) finishTyping();
+    }, 34);
+    updatePrologueHint();
+  }
+  function finishTyping() {
+    clearInterval(proTyping);
+    proTyping = null;
+    if (proEl) { proEl.textContent = proFull; proEl.classList.remove('typing'); }
+    proIdx++;
+    state.proIdx = proIdx;
+    save();
+    updatePrologueHint();
+  }
+  function stopTyping(silent) {
+    if (proTyping) { clearInterval(proTyping); proTyping = null; }
+    proChar = 0; proFull = ''; proEl = null;
+  }
+  function advancePrologue() {
+    if (proIdx >= C.prologue.length) return;
+    if (proTyping) {
+      // 点击跳过本行打字
+      if (proEl) { proEl.textContent = proFull; proEl.classList.remove('typing'); }
+      finishTyping();
+      return;
+    }
+    startTyping();
+  }
+  function updatePrologueHint() {
+    var last = proIdx >= C.prologue.length;
+    $('#prologue-hint').textContent = last ? '' :
+      (proTyping ? '· 点击跳过本行 ·' : (proIdx === 0 ? '· 点击开始 ·' : '· 点击继续 ·'));
+    $('#prologue-enter').classList.toggle('hidden', !last);
+  }
+  function finishPrologue() {
+    stopTyping();
+    state.stage = 'playing';
+    addClue('E01', true);
+    save();
+    toast('获得线索 E01「午夜来电记录」');
+    renderScene();
+    renderEvidence();
+    showScreen('scene');
+  }
+
+  /* ---------------- 案情简报 ---------------- */
+  function renderBrief() {
+    var b = C.brief;
+    var root = $('#brief-body');
+    root.innerHTML = '';
+    root.appendChild(el('div', 'seal-line', b.no));
+    b.meta.forEach(function (m) {
+      var row = el('div', 'meta-row');
+      row.appendChild(el('span', 'meta-k', m[0]));
+      row.appendChild(el('span', 'meta-v', m[1]));
+      root.appendChild(row);
+    });
+    root.appendChild(el('h3', 'sec-title', '未解释的疑点'));
+    var list = el('ul', 'doubt-list');
+    b.doubts.forEach(function (d) { list.appendChild(el('li', '', d)); });
+    root.appendChild(list);
+    root.appendChild(el('p', 'brief-note', b.note));
+    var inGame = state && (state.stage === 'playing' || state.finished);
+    if (!inGame) {
+      var back = el('button', 'btn ghost', '返回首页');
+      back.onclick = function () { renderHome(); showScreen('home'); };
+      root.appendChild(back);
+    }
+  }
+
+  /* ---------------- 现场调查 ---------------- */
+  function areaClues(area) {
+    return area.items.filter(function (it) { return it.clue; });
+  }
+  /* V6: 现场平面图（热点进入原有 openArea 流程） */
+  var MAP_POS = { entry: [17, 84], living: [28, 53], kitchen: [21, 19], study: [66, 42], bedroom: [74, 74] };
+  var MAP_SVG = '<svg viewBox="0 0 400 300" aria-hidden="true">' +
+    '<rect x="16" y="14" width="368" height="272" fill="none" stroke="#2a2f3d" stroke-width="2"/>' +
+    '<rect x="22" y="20" width="124" height="72" fill="none" stroke="#3a4152" stroke-width="1.5" rx="2"/>' +
+    '<rect x="22" y="26" width="20" height="60" fill="none" stroke="#2a2f3d" stroke-dasharray="4 3"/>' +
+    '<rect x="22" y="100" width="180" height="120" fill="none" stroke="#3a4152" stroke-width="1.5" rx="2"/>' +
+    '<rect x="22" y="228" width="96" height="52" fill="none" stroke="#3a4152" stroke-width="1.5" rx="2"/>' +
+    '<path d="M 40 280 A 24 24 0 0 1 64 256" fill="none" stroke="#3a4152" stroke-width="1.2" stroke-dasharray="3 3"/>' +
+    '<rect x="212" y="20" width="166" height="126" fill="none" stroke="#3a4152" stroke-width="1.5" rx="2"/>' +
+    '<rect x="212" y="158" width="166" height="122" fill="none" stroke="#3a4152" stroke-width="1.5" rx="2"/>' +
+    '<rect x="38" y="150" width="62" height="22" fill="none" stroke="#4a5164" rx="3"/>' +
+    '<circle cx="176" cy="116" r="8" fill="none" stroke="#8a744f" stroke-width="1.5"/>' +
+    '<line x1="176" y1="116" x2="176" y2="110" stroke="#8a744f" stroke-width="1.2"/>' +
+    '<line x1="176" y1="116" x2="180" y2="118" stroke="#8a744f" stroke-width="1.2"/>' +
+    '<rect x="300" y="40" width="60" height="26" fill="none" stroke="#4a5164" rx="2"/>' +
+    '<line x1="228" y1="78" x2="360" y2="78" stroke="#4a5164" stroke-width="2"/>' +
+    '<line x1="294" y1="78" x2="294" y2="96" stroke="#4a5164" stroke-width="1.2"/>' +
+    '<ellipse cx="262" cy="112" rx="26" ry="11" fill="none" stroke="#5c6478" stroke-width="1.4" stroke-dasharray="5 4"/>' +
+    '<circle cx="288" cy="108" r="7" fill="none" stroke="#5c6478" stroke-width="1.4" stroke-dasharray="5 4"/>' +
+    '<rect x="300" y="190" width="62" height="76" fill="none" stroke="#4a5164" rx="3"/>' +
+    '<line x1="300" y1="206" x2="362" y2="206" stroke="#4a5164"/>' +
+    '<text x="50" y="36" fill="#3a4152" font-size="10" letter-spacing="2">厨房·阳台</text>' +
+    '<text x="30" y="116" fill="#3a4152" font-size="10" letter-spacing="2">客厅</text>' +
+    '<text x="30" y="244" fill="#3a4152" font-size="10" letter-spacing="2">玄关</text>' +
+    '<text x="220" y="36" fill="#3a4152" font-size="10" letter-spacing="2">书房</text>' +
+    '<text x="220" y="174" fill="#3a4152" font-size="10" letter-spacing="2">卧室</text>' +
+    '<text x="366" y="296" fill="#3a4152" font-size="9">北</text>' +
+    '</svg>';
+  function renderSceneMap() {
+    var box = $('#scene-map');
+    if (!box) return;
+    box.innerHTML = MAP_SVG;
+    C.areas.forEach(function (a) {
+      var pos = MAP_POS[a.id];
+      if (!pos) return;
+      var cs = areaClues(a);
+      var got = cs.length > 0 && cs.every(function (it) { return found(it.clue); });
+      var b = el('button', 'map-hotspot' + (got ? ' got' : ''));
+      b.style.left = pos[0] + '%';
+      b.style.top = pos[1] + '%';
+      b.setAttribute('aria-label', '进入区域：' + a.name);
+      b.innerHTML = '<span class="dot"></span><span class="hlabel">' + a.name + '</span>';
+      b.onclick = function () { openArea(a); };
+      box.appendChild(b);
+    });
+  }
+  function renderScene() {
+    renderSceneMap();
+    var grid = $('#scene-grid');
+    grid.innerHTML = '';
+    C.areas.forEach(function (a) {
+      var cs = areaClues(a);
+      var got = cs.filter(function (it) { return found(it.clue); }).length;
+      var card = el('button', 'area-card');
+      card.innerHTML =
+        '<span class="area-seal">' + a.seal + '</span>' +
+        '<span class="area-name">' + a.name + '</span>' +
+        '<span class="area-count">' + got + ' / ' + cs.length + ' 线索</span>';
+      card.onclick = function () { openArea(a); };
+      grid.appendChild(card);
+    });
+  }
+  function openArea(area) {
+    var d = el('div', 'modal-inner');
+    d.appendChild(el('h3', '', area.name));
+    d.appendChild(el('p', 'modal-text dim', area.desc));
+    area.items.forEach(function (it) {
+      var got = it.clue && found(it.clue);
+      var b = el('button', 'item-btn' + (got ? ' got' : ''));
+      b.innerHTML = '<span class="item-dot"></span><span class="item-name">' + it.name + '</span>' +
+        (got ? '<span class="item-tag">已记录</span>' : '<span class="item-tag free">未调查</span>');
+      b.onclick = function () {
+        closeModal();
+        investigateItem(area, it);
+      };
+      d.appendChild(b);
+    });
+    openModal(d);
+  }
+  function investigateItem(area, item) {
+    if (item.clue) addClue(item.clue);
+    renderScene();
+    renderEvidence();
+    var d = el('div', 'modal-inner');
+    d.appendChild(el('h3', '', item.name));
+    d.appendChild(el('p', 'modal-text', item.foundText));
+    if (item.clue) {
+      var c = clue(item.clue);
+      d.appendChild(el('div', 'clue-badge', c.type + ' · 编号 ' + item.clue));
+      d.appendChild(el('p', 'modal-text clue-detail', c.detail));
+      var b = el('button', 'btn ghost', '收入证据档案');
+      b.onclick = function () { closeModal(); renderEvidence(); };
+      d.appendChild(b);
+    } else {
+      var back = el('button', 'btn ghost', '继续调查');
+      back.onclick = function () { closeModal(); openArea(area); };
+      d.appendChild(back);
+    }
+    openModal(d);
+  }
+
+  /* ---------------- 证据档案 ---------------- */
+  function renderEvidence() {
+    var list = $('#evidence-list');
+    list.innerHTML = '';
+    if (!state.found.length) {
+      list.appendChild(el('p', 'empty-tip', '证据档案空空如也。回到现场，调查每一个角落。'));
+    }
+    Object.keys(C.clues).sort().forEach(function (id) {
+      if (!found(id)) {
+        var ph = el('button', 'clue-card unknown');
+        ph.innerHTML =
+          '<span class="clue-no">？？</span>' +
+          '<span class="clue-title">未发现的线索</span>' +
+          '<span class="clue-type">继续勘查</span>';
+        ph.onclick = function () { toast('这条线索还没有被发现'); };
+        list.appendChild(ph);
+        return;
+      }
+      var c = clue(id);
+      var isLinked = C.links.some(function (l) {
+        return linkUnlocked(l.id) && l.combo.indexOf(id) >= 0;
+      });
+      var card = el('button', 'clue-card' + (c.key ? ' key' : '') + (isLinked ? ' linked' : ''));
+      card.innerHTML =
+        '<span class="clue-no">' + id + '</span>' +
+        '<span class="clue-title">' + c.title + (c.key ? '<i class="key-tag">核心物证</i>' : '') +
+        (isLinked ? '<i class="link-tag">已关联</i>' : '') + '</span>' +
+        '<span class="clue-type">' + c.type + '</span>';
+      card.onclick = function () { openClueDetail(id); };
+      list.appendChild(card);
+    });
+    $('#evidence-count').textContent = '已收集 ' + state.found.length + ' / ' + Object.keys(C.clues).length + ' 条';
+  }
+  function openClueDetail(id) {
+    var c = clue(id);
+    var d = el('div', 'modal-inner');
+    d.appendChild(el('div', 'clue-badge', c.type + ' · 编号 ' + id));
+    d.appendChild(el('h3', '', c.title));
+    d.appendChild(el('p', 'modal-text', c.detail));
+    var rel = C.links.filter(function (l) {
+      return linkUnlocked(l.id) && l.combo.indexOf(id) >= 0;
+    });
+    if (rel.length) {
+      d.appendChild(el('h4', 'sec-title', '已成立的关联'));
+      rel.forEach(function (l) {
+        d.appendChild(el('p', 'modal-text dim', '▸ ' + l.title));
+      });
+    }
+    var b = el('button', 'btn ghost', '返回');
+    b.onclick = closeModal;
+    d.appendChild(b);
+    openModal(d);
+  }
+
+  /* ---------------- 嫌疑人档案（审问系统） ---------------- */
+  function conflictCount(s) {
+    var n = 0;
+    s.testimony.forEach(function (line) {
+      if (line.flag && found(line.flag)) n++;
+    });
+    return n;
+  }
+  function markQuestioned(s) {
+    if (state.questioned.indexOf(s.id) < 0) {
+      state.questioned.push(s.id);
+      save();
+    }
+  }
+  function renderSuspects() {
+    var grid = $('#suspect-grid');
+    grid.innerHTML = '';
+    C.suspects.forEach(function (s) {
+      var q = state.questioned.indexOf(s.id) >= 0;
+      var cf = conflictCount(s);
+      var card = el('button', 'suspect-card');
+      var tags = '';
+      if (cf > 0) tags += '<span class="q-tag danger">证词矛盾 ×' + cf + '</span>';
+      if (q) tags += '<span class="q-tag">已审问</span>';
+      card.innerHTML =
+        '<span class="avatar" style="background:' + s.color + '">' + s.name.charAt(0) + '</span>' +
+        '<span class="s-info"><b>' + s.name + '</b><i>' + s.role + '</i></span>' + tags;
+      card.onclick = function () { openSuspect(s); };
+      grid.appendChild(card);
+    });
+  }
+  function openSuspect(s) {
+    var d = el('div', 'modal-inner');
+    d.appendChild(el('h3', '', s.name + ' · ' + s.age));
+    d.appendChild(el('p', 'modal-text dim', s.role));
+    d.appendChild(el('p', 'modal-text', s.desc));
+
+    d.appendChild(el('h4', 'sec-title', '初次陈述'));
+    s.testimony.forEach(function (line) {
+      var p = el('p', 'testimony', '「' + line.t + '」');
+      if (line.flag && found(line.flag)) {
+        p.classList.add('conflict');
+        p.appendChild(el('span', 'conflict-tag', '⚠ 此说法与 ' + line.flag + '「' + clue(line.flag).title + '」存在出入'));
+      }
+      d.appendChild(p);
+    });
+
+    d.appendChild(el('h4', 'sec-title', '询问'));
+    if (!state.qaOpen) state.qaOpen = {};
+    if (!state.qaOpen[s.id]) state.qaOpen[s.id] = [];
+    function openQa(q, item, idx) {
+      q.classList.add('open');
+      var ans = el('p', 'qa-a', '「' + item.a + '」');
+      ans.setAttribute('data-idx', idx);
+      q.parentNode.insertBefore(ans, q.nextSibling);
+    }
+    s.qa.forEach(function (item, idx) {
+      var q = el('button', 'qa-q', '问：' + item.q);
+      q.onclick = function () {
+        markQuestioned(s);
+        var a = d.querySelector('.qa-a[data-idx="' + idx + '"]');
+        var arr = state.qaOpen[s.id];
+        var pi = arr.indexOf(idx);
+        if (a) {
+          a.remove(); q.classList.remove('open');
+          if (pi >= 0) arr.splice(pi, 1);
+        } else {
+          openQa(q, item, idx);
+          if (pi < 0) arr.push(idx);
+        }
+        save();
+      };
+      d.appendChild(q);
+      if (state.qaOpen[s.id].indexOf(idx) >= 0) openQa(q, item, idx);
+    });
+
+    d.appendChild(el('h4', 'sec-title', '出示证据'));
+    var pb = el('button', 'btn ghost', '从证据档案中出示一条');
+    pb.onclick = function () { openPresentView(s); };
+    d.appendChild(pb);
+
+    var presentedList = (state.presented[s.id] || []);
+    if (presentedList.length) {
+      var rec = el('p', 'modal-text dim', '已出示：' + presentedList.map(function (id) {
+        return clue(id) ? id + '「' + clue(id).title + '」' : id;
+      }).join('、'));
+      d.appendChild(rec);
+    }
+
+    var back = el('button', 'btn ghost', '返回');
+    back.onclick = closeModal;
+    d.appendChild(back);
+    openModal(d);
+  }
+  function openPresentView(s) {
+    var d = el('div', 'modal-inner');
+    d.appendChild(el('h3', '', '出示证据 · ' + s.name));
+    d.appendChild(el('p', 'modal-text dim', '选择一条已收集的线索出示。与证词矛盾的证据，可能撬开新的口子。'));
+    if (!state.found.length) {
+      d.appendChild(el('p', 'empty-tip', '你还没有任何证据。'));
+    }
+    var pool = el('div', 'link-pool');
+    state.found.slice().sort().forEach(function (id) {
+      var chip = el('button', 'chip');
+      chip.innerHTML = '<b>' + id + '</b> ' + clue(id).title;
+      chip.onclick = function () { doPresent(s, id); };
+      pool.appendChild(chip);
+    });
+    d.appendChild(pool);
+    var back = el('button', 'btn ghost', '返回');
+    back.onclick = function () { openSuspect(s); };
+    d.appendChild(back);
+    openModal(d);
+  }
+  function doPresent(s, id) {
+    markQuestioned(s);
+    if (!state.presented[s.id]) state.presented[s.id] = [];
+    if (state.presented[s.id].indexOf(id) < 0) state.presented[s.id].push(id);
+    save();
+
+    var pr = s.present ? s.present[id] : null;
+    var d = el('div', 'modal-inner');
+    d.appendChild(el('div', 'clue-badge', '出示 · ' + id + '「' + clue(id).title + '」'));
+    d.appendChild(el('h3', '', s.name));
+    if (pr) {
+      pr.lines.forEach(function (t) { d.appendChild(el('p', 'followup-line', t)); });
+      if (pr.note) d.appendChild(el('p', 'modal-text dim', '◆ ' + pr.note));
+      if (pr.reveal) {
+        var isNew = addClue(pr.reveal, true);
+        if (isNew) {
+          d.appendChild(el('p', 'modal-text reveal-line', '✚ 新证据已收入档案：' + pr.reveal + '「' + clue(pr.reveal).title + '」'));
+          window.SFX.play('reveal');
+        }
+      }
+    } else {
+      d.appendChild(el('p', 'followup-line', '你出示了「' + clue(id).title + '」。'));
+      d.appendChild(el('p', 'followup-line dim', s.presentDefault || '对方扫了一眼：「这能说明什么？」'));
+    }
+    var back = el('button', 'btn ghost', '返回审问');
+    back.onclick = function () { renderSuspects(); openSuspect(s); };
+    d.appendChild(back);
+    openModal(d);
+  }
+
+  /* ---------------- 推理板（线索关联） ---------------- */
+  var picked = [];
+  function renderSlotBar() {
+    var box = $('#link-slots');
+    if (!box) return;
+    box.innerHTML = '';
+    [0, 1].forEach(function (idx) {
+      var id = picked[idx];
+      var pill = el('span', 'slot-pill' + (id ? ' on' : ''), id ? (id + ' · ' + clue(id).title) : ('槽位 ' + (idx + 1) + '：未选择'));
+      box.appendChild(pill);
+    });
+    var clr = el('button', 'slot-clear', '清空');
+    clr.onclick = function () {
+      picked = [];
+      $$('#link-pool .chip.picked').forEach(function (ch) { ch.classList.remove('picked'); });
+      $('#link-try').disabled = true;
+      $('#link-msg').textContent = '';
+      $('#link-msg').className = 'link-msg';
+      renderSlotBar();
+    };
+    box.appendChild(clr);
+  }
+  function renderLinks() {
+    picked = picked.filter(function (id) { return found(id); });
+    var pool = $('#link-pool');
+    pool.innerHTML = '';
+    if (!state.found.length) {
+      pool.appendChild(el('p', 'empty-tip', '先收集线索，才能进行关联推理。'));
+    }
+    state.found.slice().sort().forEach(function (id) {
+      var c = clue(id);
+      var chip = el('button', 'chip' + (picked.indexOf(id) >= 0 ? ' picked' : ''));
+      chip.dataset.id = id;
+      chip.innerHTML = '<b>' + id + '</b> ' + c.title;
+      chip.onclick = function () { togglePick(id, chip); };
+      pool.appendChild(chip);
+    });
+    $('#link-try').disabled = picked.length !== 2;
+    renderSlotBar();
+    renderLinkResults();
+    $('#link-msg').textContent = '';
+    $('#link-msg').className = 'link-msg';
+  }
+  function togglePick(id, chip) {
+    var i = picked.indexOf(id);
+    if (i >= 0) {
+      picked.splice(i, 1);
+      chip.classList.remove('picked');
+    } else {
+      if (picked.length >= 2) {
+        var old = picked.shift();
+        var oldChip = $('#link-pool .chip[data-id="' + old + '"]');
+        if (oldChip) oldChip.classList.remove('picked');
+      }
+      picked.push(id);
+      chip.classList.add('picked');
+    }
+    $('#link-try').disabled = picked.length !== 2;
+    renderSlotBar();
+  }
+  function tryLink() {
+    var msg = $('#link-msg');
+    var sorted = picked.slice().sort();
+    var hit = C.links.filter(function (l) {
+      return l.combo.slice().sort().join('|') === sorted.join('|');
+    })[0];
+    if (hit && !linkUnlocked(hit.id)) {
+      state.links.push(hit.id);
+      save();
+      if (hit.unlock) {
+        msg.textContent = '✔ 推论成立：「' + hit.title + '」——' + hit.unlock;
+      } else {
+        msg.textContent = '✔ 关联成立：' + hit.title;
+      }
+      msg.className = 'link-msg ok';
+      window.SFX.play('linkOk');
+      stamp('推理成立');
+      renderLinkResults();
+    } else if (hit) {
+      msg.textContent = '该关联已在推理板上。';
+      msg.className = 'link-msg';
+    } else {
+      state.wrongLinks++;
+      save();
+      msg.textContent = '✘ ' + wrongFeedback(sorted[0], sorted[1]);
+      msg.className = 'link-msg bad';
+      window.SFX.play('linkFail');
+    }
+  }
+  /* 错误关联的合理解释：按线索类型与内容给出分析式反馈 */
+  function wrongFeedback(a, b) {
+    var ta = clue(a).type, tb = clue(b).type;
+    function has(id) { return a === id || b === id; }
+    if (has('E09')) return '「挂号信回执」指向的是“寄出”这个动作——它在等一条能证明『有人扑空』的线索，而不是现在这个组合。';
+    if (has('E16')) return '「赵凯的细节」是对“人”的观察，它需要与某个手法特征或行踪证据对位，单靠现在这两条推不出结论。';
+    if (has('E02')) return '挂钟是“时间”的证人——它该与另一条能证明同一时刻发生了什么的线索放在一起。';
+    if (has('E04') || has('E15') || has('E17')) return '这两条线索更像动机与情绪的注脚。它们解释“为什么有人隐瞒”，但还拼不出“谁做了什么”。';
+    if (ta === tb && (ta === '现场' || ta === '法医')) return '两条' + ta + '类线索各自成立，但它们之间缺少“人”或“时间”的连接——想想谁能解释这两件事同时发生。';
+    if (ta === '证言' || tb === '证言') return '证词不能单独定案。先问一句：它和另一条线索说的是同一件事、同一个时间吗？';
+    if (ta === '书证' || tb === '书证') return '两份书面材料摆在一起，还缺一个把它们串起来的“行为”——谁、在几点、做了什么。';
+    return '这两条线索都真实，但拼不出新结论。推理往往需要“时间、手法、人”三要素中的至少两个。';
+  }
+  function showHint() {
+    var msg = $('#link-msg');
+    var hs = C.hints || [];
+    if (state.hintLevel < hs.length) {
+      msg.textContent = '手记 · ' + (state.hintLevel + 1) + '/' + hs.length + '：' + hs[state.hintLevel];
+      msg.className = 'link-msg hint';
+      state.hintLevel++;
+      save();
+    } else {
+      msg.textContent = '调查员手记已经全部翻完了——剩下的推理，要靠你自己把线索摆到一起。';
+      msg.className = 'link-msg';
+    }
+  }
+  function renderLinkResults() {
+    var box = $('#link-results');
+    box.innerHTML = '';
+    var coreTotal = C.links.filter(function (l) { return l.core; }).length;
+    var coreGot = C.links.filter(function (l) { return l.core && linkUnlocked(l.id); }).length;
+    var head = el('div', 'link-progress');
+    head.innerHTML = '核心推理 <b>' + coreGot + '</b> / ' + coreTotal +
+      '　·　全部关联 ' + linkCount() + ' / ' + C.links.length;
+    box.appendChild(head);
+    C.links.forEach(function (l) {
+      if (linkUnlocked(l.id)) {
+        var card = el('div', 'result-card' + (l.core ? ' core' : ''));
+        card.innerHTML = '<b>' + l.title + '</b>' + (l.core ? '<span class="core-tag">核心</span>' : '') +
+          '<p>' + l.text + '</p>';
+        box.appendChild(card);
+      } else {
+        var lockedCard = el('div', 'result-card locked');
+        lockedCard.innerHTML = '<b>？？？</b>' + (l.core ? '<span class="core-tag">核心</span>' : '') +
+          '<p>尚未推理成立</p>';
+        box.appendChild(lockedCard);
+      }
+    });
+  }
+  function linkCount() { return state.links.length; }
+
+  /* ---------------- 最终审判 ---------------- */
+  function renderVerdict() {
+    $('#v-fail').classList.add('hidden');
+    if (!state.v) state.v = { suspect: null, evidences: [], motive: null, method: null };
+
+    var sg = $('#v-suspects');
+    sg.innerHTML = '';
+    C.suspects.forEach(function (s) {
+      var b = el('button', 'v-suspect');
+      b.innerHTML = '<span class="avatar small" style="background:' + s.color + '">' + s.name.charAt(0) + '</span><span>' + s.name + '</span>';
+      if (state.v.suspect === s.id) b.classList.add('picked');
+      b.onclick = function () {
+        state.v.suspect = s.id;
+        save();
+        $$('#v-suspects .v-suspect').forEach(function (x) { x.classList.remove('picked'); });
+        b.classList.add('picked');
+      };
+      sg.appendChild(b);
+    });
+
+    var ep = $('#v-evidences');
+    ep.innerHTML = '';
+    $('#v-ev-count').textContent = '';
+    if (state.found.length < 3) {
+      ep.appendChild(el('p', 'empty-tip', '至少需要掌握3条证据，才能提交指控。'));
+    }
+    state.found.slice().sort().forEach(function (id) {
+      var chip = el('button', 'chip' + (state.v.evidences.indexOf(id) >= 0 ? ' picked' : ''));
+      chip.innerHTML = '<b>' + id + '</b> ' + clue(id).title;
+      chip.onclick = function () {
+        var i = state.v.evidences.indexOf(id);
+        if (i >= 0) { state.v.evidences.splice(i, 1); chip.classList.remove('picked'); }
+        else if (state.v.evidences.length >= 3) { toast('最多提交3条关键证据，先取消一条。'); }
+        else { state.v.evidences.push(id); chip.classList.add('picked'); }
+        save();
+        $('#v-ev-count').textContent = '已选 ' + state.v.evidences.length + ' / 3';
+      };
+      ep.appendChild(chip);
+    });
+    $('#v-ev-count').textContent = '已选 ' + state.v.evidences.length + ' / 3';
+
+    var mg = $('#v-methods');
+    mg.innerHTML = '';
+    C.final.methods.forEach(function (m) {
+      var b = el('button', 'v-motive', m.text);
+      if (state.v.method === m.id) b.classList.add('picked');
+      b.onclick = function () {
+        state.v.method = m.id;
+        save();
+        $$('#v-methods .v-motive').forEach(function (x) { x.classList.remove('picked'); });
+        b.classList.add('picked');
+      };
+      mg.appendChild(b);
+    });
+
+    var mg2 = $('#v-motives');
+    mg2.innerHTML = '';
+    C.final.motives.forEach(function (m) {
+      var b = el('button', 'v-motive', m.text);
+      if (state.v.motive === m.id) b.classList.add('picked');
+      b.onclick = function () {
+        state.v.motive = m.id;
+        save();
+        $$('#v-motives .v-motive').forEach(function (x) { x.classList.remove('picked'); });
+        b.classList.add('picked');
+      };
+      mg2.appendChild(b);
+    });
+  }
+  function submitVerdict() {
+    var vS = state.v.suspect, vE = state.v.evidences, vM = state.v.motive, vW = state.v.method;
+    if (!vS) { toast('请先选择你要指控的嫌疑人。'); return; }
+    if (vE.length < 3) { toast('请选择3条关键证据。'); return; }
+    if (!vW) { toast('请选择作案手法。'); return; }
+    if (!vM) { toast('请选择作案动机。'); return; }
+    var F = C.final;
+    if (vS !== F.killer) {
+      state.attempts++;
+      save();
+      $('#v-fail').classList.remove('hidden');
+      $('#v-fail-text').textContent =
+        '你指控了' + nameOf(vS) + '。但提交的证据无法解释现场的缢痕、药瓶与通话记录——指控被驳回。' +
+        '调查仍在继续，回到推理板，把证据链补完整。';
+      window.scrollTo(0, 0);
+      window.SFX.play('reject');
+      return;
+    }
+    var r = computeReport();
+    state.finished = true;
+    state.stage = 'ended';
+    state.report = r;
+    state.reportSoundPlayed = false;  // 新报告（含 C 级重新指控）重新播放一次结案和弦
+    save();
+    renderReport();
+    showScreen('report');
+  }
+  function nameOf(id) {
+    var s = C.suspects.filter(function (x) { return x.id === id; })[0];
+    return s ? s.name : id;
+  }
+
+  /* ---------------- 评分（六维 + 门控） ---------------- */
+  function computeReport() {
+    var F = C.final;
+    var coreAll = C.links.filter(function (l) { return l.core; });
+    var coreGot = coreAll.filter(function (l) { return linkUnlocked(l.id); }).length;
+    var keyHits = state.v.evidences.filter(function (id) { return F.evidencePool.indexOf(id) >= 0; }).length;
+    var revCount = ['E13', 'E14', 'E16'].filter(found).length;
+    var suspectOk = state.v.suspect === F.killer;
+    var methodOk = state.v.method === F.correctMethod;
+    var motiveOk = state.v.motive === F.correctMotive;
+
+    var collectPts = Math.min(15, Math.round(state.found.length / Object.keys(C.clues).length * 15));
+    var linkPts = Math.round(coreGot / coreAll.length * 20);
+    var qPts = Math.round(Math.min(state.questioned.length, 4) / 4 * 5);
+    var revPts = [0, 3, 7, 10][revCount];
+    var interrogPts = Math.min(15, qPts + revPts);
+    var eviPts = keyHits * 3 + (keyHits === 3 ? 1 : 0);
+    var score = collectPts + linkPts + interrogPts +
+      (suspectOk ? 20 : 0) + (methodOk ? 10 : 0) + (motiveOk ? 10 : 0) + eviPts;
+    var rawScore = score;
+    /* 误判扣分：每次 -5，最低压到 30（原分本身低于 30 时不抬分） */
+    score = Math.max(Math.min(score, 30), score - state.attempts * 5);
+    var penalty = rawScore - score;
+
+    /* 等级门控：动机或手法错误封顶B；核心推理或关键证据不足封顶A。凶手错误在submitVerdict拦截打回，不会进入本函数 */
+    var rank;
+    if (!motiveOk || !methodOk) rank = 'B';
+    else if (coreGot === coreAll.length && keyHits === 3 && state.found.length >= 14) rank = 'S';
+    else if (coreGot >= 4 && keyHits >= 2) rank = 'A';
+    else if (coreGot >= 3 || keyHits >= 2) rank = 'B';
+    else rank = 'C';   // V5：核心推理<3 且 关键证据<2
+
+    return {
+      score: score, penalty: penalty, rank: rank,
+      collectPts: collectPts, linkPts: linkPts, interrogPts: interrogPts,
+      qCount: state.questioned.length, revCount: revCount,
+      suspectOk: suspectOk, methodOk: methodOk, motiveOk: motiveOk,
+      keyHits: keyHits, eviPts: eviPts,
+      coreGot: coreGot, coreTotal: coreAll.length,
+      attempts: state.attempts
+    };
+  }
+
+  /* 证据链缺口：给玩家看得懂的提示，不暴露内部编号 */
+  function buildGapHtml(rep) {
+    var parts = [];
+    var missing = C.links.filter(function (l) { return l.core && !linkUnlocked(l.id); });
+    if (missing.length) {
+      var ready = missing.filter(function (l) {
+        return l.combo.every(function (id) { return found(id); });
+      }).length;
+      parts.push('核心推理 ' + rep.coreGot + '/' + rep.coreTotal + ' 组成立' +
+        (ready ? '，其中 ' + ready + ' 组的线索已经收齐，回推理板试试' : '，其余还缺线索，回现场或审问室补齐'));
+    }
+    var names = [];
+    C.suspects.forEach(function (s) {
+      var pending = Object.keys(s.present || {}).some(function (k) {
+        var rv = s.present[k].reveal;
+        return rv && !found(rv);
+      });
+      if (pending) names.push(s.name);
+    });
+    if (names.length) parts.push('还有人没被撬开口：' + names.join('、') + '，试着对他们出示手头的物证');
+    if (rep.keyHits < 3) parts.push('关键证据命中 ' + rep.keyHits + '/3，请选用带「核心物证」标记的线索');
+    if (!rep.methodOk) parts.push('作案手法判断有误');
+    if (!rep.motiveOk) parts.push('作案动机判断有误');
+    return '<b>证据链缺口</b>' + (parts.length ? parts.join('；') + '。' : '已全部闭环。');
+  }
+
+  /* ---------------- 结案报告 ---------------- */
+  function renderReport() {
+    var r = state.report;
+    var root = $('#report-body');
+    root.innerHTML = '';
+    if (!r) { showScreen('verdict'); return; }
+    var meta = C.rankMeta[r.rank];
+    if (!state.reportSoundPlayed) { window.SFX.play('ending'); state.reportSoundPlayed = true; save(); }
+
+    root.appendChild(el('div', 'score-num', r.score + '<i>/100</i>'));
+    var stampBox = el('div', 'rank-stamp');
+    stampBox.innerHTML = '<b>' + r.rank + '</b><span>' + (meta.name || '') + '</span>';
+    root.appendChild(stampBox);
+    root.appendChild(el('div', 'rank-line', meta.title));
+    root.appendChild(el('div', 'rank-tag', meta.tagline));
+
+    /* 按表现生成的评分明细 */
+    var detail = el('div', 'score-rows');
+    function row(label, ok, pts, note) {
+      var div = el('div', 'rrow' + (ok ? ' ok' : ' bad'));
+      div.innerHTML = '<span class="rmark">' + (ok ? '✓' : '✗') + '</span><span class="rlabel">' + label +
+        '</span><span class="rnote">' + note + '</span><span class="rpts">' + (pts < 0 ? '−' + (-pts) : '+' + pts) + '</span>';
+      detail.appendChild(div);
+    }
+    row('线索收集', r.collectPts >= 13, r.collectPts, state.found.length + '/' + Object.keys(C.clues).length + ' 条');
+    row('核心推理', r.coreGot === r.coreTotal, r.linkPts, r.coreGot + '/' + r.coreTotal + ' 组');
+    row('审问质量', r.revCount === 3, r.interrogPts, '已审问 ' + r.qCount + '/4 人 · 隐藏证词 ' + r.revCount + '/3');
+    row('凶手指认', r.suspectOk, r.suspectOk ? 20 : 0, r.suspectOk ? '赵凯' : '指认错误');
+    row('作案手法', r.methodOk, r.methodOk ? 10 : 0, r.methodOk ? '镇静剂勒杀伪造自缢' : '判断有误');
+    row('作案动机', r.motiveOk, r.motiveOk ? 10 : 0, r.motiveOk ? '灭口 + 夺回账册' : '判断有误');
+    row('关键证据', r.keyHits === 3, r.eviPts, r.keyHits + '/3 条命中核心链');
+    row('错误指控', r.attempts === 0, -(r.penalty || 0), r.attempts ? '指控被驳回 ' + r.attempts + ' 次' : '一次通过');
+    root.appendChild(detail);
+
+    /* 分级结局 */
+    root.appendChild(el('h3', 'sec-title truth-title', '结局'));
+    var eb = el('div', 'ending-box rank-' + r.rank);
+    meta.endings.forEach(function (p) { eb.appendChild(el('p', 'truth-p', p)); });
+    root.appendChild(eb);
+
+    {
+      if (r.rank !== 'S') {
+        var gap2 = el('div', 'gap-box');
+        gap2.innerHTML = buildGapHtml(r);
+        root.appendChild(gap2);
+      }
+      /* 真相渐显 */
+      root.appendChild(el('h3', 'sec-title truth-title', '案件真相'));
+      var tb = el('div', 'truth-box');
+      C.truth.forEach(function (p, i) {
+        var pe = el('p', 'truth-p reveal', p);
+        pe.style.animationDelay = (i * 0.35) + 's';
+        tb.appendChild(pe);
+      });
+      root.appendChild(tb);
+      root.appendChild(el('h3', 'sec-title truth-title', '涉案人员结局'));
+      var cast = el('div', 'ending-cast');
+      C.suspects.forEach(function (sp) {
+        var d = el('div', 'cast-row');
+        d.innerHTML = '<b>' + sp.name + ' · ' + sp.role + '</b><p>' + (sp.verdictNote || '') + '</p>';
+        cast.appendChild(d);
+      });
+      root.appendChild(cast);
+    }
+    if (r.rank === 'C') {
+      var retry = el('button', 'btn primary wide', '重新指控 · 补强证据链');
+      retry.onclick = function () { renderVerdict(); showScreen('verdict'); };
+      root.appendChild(retry);
+    }
+  }
+
+  /* ---------------- 导航与初始化 ---------------- */
+  function initNav() {
+    var bar = $('#topbar .tabs');
+    NAV.forEach(function (n) {
+      var b = el('button', 'tab', n[1]);
+      b.setAttribute('data-nav', n[0]);
+      b.onclick = function () {
+        if (n[0] === 'brief') renderBrief();
+        if (n[0] === 'scene') renderScene();
+        if (n[0] === 'evidence') renderEvidence();
+        if (n[0] === 'suspects') renderSuspects();
+        if (n[0] === 'links') renderLinks();
+        if (n[0] === 'verdict') renderVerdict();
+        showScreen(n[0]);
+      };
+      bar.appendChild(b);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    initNav();
+    renderHome();
+    showScreen('home');
+
+    $('#prologue-stage').addEventListener('click', function (e) {
+      if (e.target.id === 'prologue-enter') return;
+      advancePrologue();
+    });
+    $('#prologue-skip').addEventListener('click', function () {
+      stopTyping();
+      if (!state) { state = defaultState(); state.stage = 'prologue'; }
+      proIdx = C.prologue.length;
+      state.proIdx = proIdx;
+      save();
+      $('#prologue-lines').innerHTML = '';
+      C.prologue.forEach(function (t) {
+        var ln = el('p', 'pro-line show', t);
+        $('#prologue-lines').appendChild(ln);
+      });
+      updatePrologueHint();
+    });
+    $('#prologue-enter').addEventListener('click', finishPrologue);
+    $('#link-try').addEventListener('click', tryLink);
+    $('#link-hint').addEventListener('click', showHint);
+    $('#v-submit').addEventListener('click', submitVerdict);
+    $('#v-retry').addEventListener('click', function () {
+      $('#v-fail').classList.add('hidden');
+      state.v = { suspect: null, evidences: [], motive: null, method: null };
+      save();
+      renderVerdict();
+    });
+    $('#modal').addEventListener('click', function (e) {
+      if (e.target.id === 'modal') closeModal();
+    });
+    $('#home-link').addEventListener('click', function () {
+      renderHome();
+      showScreen('home');
+    });
+    $('#btn-restart').addEventListener('click', confirmNew);
+    $('#btn-home').addEventListener('click', function () {
+      renderHome();
+      showScreen('home');
+    });
+
+    /* V5：全局按钮点击音 + 静音开关（AudioContext 仅在用户点击后经 play() 创建） */
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (b && b.id !== 'sound-toggle') window.SFX.play('click');
+    }, true);
+    (function initSoundBtn() {
+      var b = $('#sound-toggle');
+      function paint() {
+        var m = window.SFX.isMuted();
+        b.textContent = m ? '🔇' : '🔊';
+        b.classList.toggle('muted', m);
+      }
+      paint();
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        window.SFX.toggle();
+        paint();
+        if (!window.SFX.isMuted()) window.SFX.play('click');
+      });
+    })();
+  });
+})();
+
+</script>
+</body>
+</html>
+
+<!--
+V5 发布版 · 改动清单（行号为大致位置）
+
+  L1056  一/1 CASE.hints 分级提示 —— CASE 根对象
+  L1066  一/2 rankMeta 加 name，补回 C 级 —— CASE.rankMeta
+  L776   一/3 suspects.verdictNote ×4 —— CASE.suspects
+  L996   一/4 links R3/R7 unlock —— CASE.links
+  L1184  一/5 hintLevel / reportSoundPlayed —— defaultState()
+  L1510  二 证据页：未发现占位 + 已关联标记 —— renderEvidence()
+  L1809  三 分级手记提示 —— showHint()
+  L1822  三 移除 state.hints 提示分支 —— renderLinkResults()
+  L1767  四 推论解锁文案 + linkOk/linkFail 音 —— tryLink()
+  L1949  五/1 C 级门控 —— computeReport()
+  L1967  五/1 误判扣分（并回传 penalty） —— computeReport()
+  L2018  五/3 评级印章、人员结局、C 级重新指控 —— renderReport()
+  L2038  五/3 误判行显示负分 —— renderReport() 内 row()
+  L1092  六/1 SFX 合成音效模块 —— window.SFX
+  L443   六/2 CSS：印章/结局/音效按钮/底部留白 —— <style>
+  L621   六/3 静音按钮 DOM —— #sound-toggle
+  L2157  六/4a 全局点击音 + 静音按钮初始化 —— DOMContentLoaded 回调末尾
+  L1290  六/4b 线索音（核心物证/普通） —— addClue()
+  L1694  六/4c 隐藏证据 reveal 音 —— doPresent()
+  L1916  六/4e 指控驳回钟声 + 新报告重置和弦标记 —— submitVerdict()
+  L2024  六/4f 结案和弦（仅首次） —— renderReport()
+  L1247  六/4g 弹窗开合音 —— openModal() / closeModal()
+  L1371  六/4h 序章打字音（每3字） —— startTyping()
+
+未改动：17 条线索 / 5 个区域 / 嫌疑人与关联已有文案 / 存档 key（miwu_case1_save）/ state 既有字段名。
+-->
+
+<!--
+V6 · 在 V5 发布版基础上的增量改动
+  1. 现场页新增 SVG 平面图 + 5 个区域光点（MAP_POS / MAP_SVG / renderSceneMap），点击光点进入原有 openArea 流程；原区域卡片保留作分区进度。
+  2. 首页新增本机存档进度摘要（.home-saveinfo，序章/调查两种状态）。
+  3. 清理 defaultState 中未使用的 hints 字段（提示进度已由 hintLevel 承担）。
+  未改动：剧本数据 / 存档键 miwu_case1_save / 既有 state 字段 / 音效模块 / 评分与门控。
+-->
